@@ -17,7 +17,7 @@ jobs:
         working-directory: web
         run: bun install && bun run build
       - name: Build desktop
-        run: cargo build --release -p fluxdown_desktop
+        run: cargo build --release -p fluxdown_ui_app
       - uses: actions/upload-artifact@v4
         with:
           name: cascade-windows-desktop
@@ -35,7 +35,7 @@ jobs:
         working-directory: web
         run: bun install && bun run build
       - name: Build desktop
-        run: cargo build --release -p fluxdown_desktop
+        run: cargo build --release -p fluxdown_ui_app
       - uses: actions/upload-artifact@v4
         with:
           name: cascade-macos-desktop
