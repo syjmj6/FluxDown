@@ -1,0 +1,175 @@
+﻿cargo :    Compiling rustls-webpki v0.103.16
+所在位置 行:1 字符: 584
++ ... ingw64\bin;" + $env:PATH; cargo build -p fluxdown_engine 2>&1 | Out-F ...
++                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling rustls-webpki v0.103.16:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   Compiling openssl-sys v0.9.118
+   Compiling syn v1.0.109
+   Compiling librqbit-core v9.1.0 (https://github.com/zerx-lab/rqbit?rev=abcae61832c22e089a8ad5037843215f6422ae72#abcae
+618)
+   Compiling radium v0.7.0
+   Compiling alloc-stdlib v0.3.0
+   Compiling zstd-safe v8.2.0
+   Compiling sqlx-core v0.9.0
+   Compiling unicode-normalization v0.1.26
+   Compiling windows-core v0.62.2
+   Compiling libsqlite3-sys v0.37.0
+warning: openssl-sys@0.9.118: In file included from D:\DSBot\DSBot-tmp\fluxdown-spike\openssl\include/openssl/opensslv.
+h:125,
+warning: openssl-sys@0.9.118:                  from build/expando.c:1:
+warning: openssl-sys@0.9.118: D:\DSBot\DSBot-tmp\fluxdown-spike\openssl\include/openssl/macros.h:138:2: error: #error "
+The requested API level higher than the configured API compatibility level"
+warning: openssl-sys@0.9.118:   138 | #error "The requested API level higher than the configured API compatibility leve
+l"
+warning: openssl-sys@0.9.118:       |  ^~~~~
+error: failed to run custom build command for `openssl-sys v0.9.118`
+
+Caused by:
+  process didn't exit successfully: `D:\DSBot\DSBot-tmp\fluxdown-spike\target\debug\build\openssl-sys/d76cd32e6c0160b6\
+out\build_script_main` (exit code: 101)
+  --- stdout
+  cargo:rustc-check-cfg=cfg(osslconf, values("OPENSSL_NO_OCB", "OPENSSL_NO_SM4", "OPENSSL_NO_SEED", "OPENSSL_NO_CHACHA"
+, "OPENSSL_NO_CAST", "OPENSSL_NO_IDEA", "OPENSSL_NO_CAMELLIA", "OPENSSL_NO_RC4", "OPENSSL_NO_BF", "OPENSSL_NO_PSK", "OP
+ENSSL_NO_DEPRECATED_3_0", "OPENSSL_NO_SCRYPT", "OPENSSL_NO_SM3", "OPENSSL_NO_RMD160", "OPENSSL_NO_EC2M", "OPENSSL_NO_OC
+SP", "OPENSSL_NO_CMS", "OPENSSL_NO_COMP", "OPENSSL_NO_SOCK", "OPENSSL_NO_STDIO", "OPENSSL_NO_EC", "OPENSSL_NO_SSL3_METH
+OD", "OPENSSL_NO_KRB5", "OPENSSL_NO_TLSEXT", "OPENSSL_NO_SRP", "OPENSSL_NO_SRTP", "OPENSSL_NO_RFC3779", "OPENSSL_NO_SHA
+", "OPENSSL_NO_NEXTPROTONEG", "OPENSSL_NO_ENGINE", "OPENSSL_NO_BUF_FREELISTS", "OPENSSL_NO_RC2"))
+  cargo:rustc-check-cfg=cfg(openssl)
+  cargo:rustc-check-cfg=cfg(libressl)
+  cargo:rustc-check-cfg=cfg(boringssl)
+  cargo:rustc-check-cfg=cfg(awslc)
+  cargo:rustc-check-cfg=cfg(awslc_pregenerated)
+  cargo:rustc-check-cfg=cfg(libressl250)
+  cargo:rustc-check-cfg=cfg(libressl251)
+  cargo:rustc-check-cfg=cfg(libressl252)
+  cargo:rustc-check-cfg=cfg(libressl261)
+  cargo:rustc-check-cfg=cfg(libressl270)
+  cargo:rustc-check-cfg=cfg(libressl271)
+  cargo:rustc-check-cfg=cfg(libressl273)
+  cargo:rustc-check-cfg=cfg(libressl280)
+  cargo:rustc-check-cfg=cfg(libressl281)
+  cargo:rustc-check-cfg=cfg(libressl291)
+  cargo:rustc-check-cfg=cfg(libressl310)
+  cargo:rustc-check-cfg=cfg(libressl321)
+  cargo:rustc-check-cfg=cfg(libressl332)
+  cargo:rustc-check-cfg=cfg(libressl340)
+  cargo:rustc-check-cfg=cfg(libressl350)
+  cargo:rustc-check-cfg=cfg(libressl360)
+  cargo:rustc-check-cfg=cfg(libressl361)
+  cargo:rustc-check-cfg=cfg(libressl370)
+  cargo:rustc-check-cfg=cfg(libressl380)
+  cargo:rustc-check-cfg=cfg(libressl381)
+  cargo:rustc-check-cfg=cfg(libressl382)
+  cargo:rustc-check-cfg=cfg(libressl390)
+  cargo:rustc-check-cfg=cfg(libressl400)
+  cargo:rustc-check-cfg=cfg(libressl410)
+  cargo:rustc-check-cfg=cfg(libressl420)
+  cargo:rustc-check-cfg=cfg(libressl430)
+  cargo:rustc-check-cfg=cfg(libressl440)
+  cargo:rustc-check-cfg=cfg(ossl101)
+  cargo:rustc-check-cfg=cfg(ossl102)
+  cargo:rustc-check-cfg=cfg(ossl102f)
+  cargo:rustc-check-cfg=cfg(ossl102h)
+  cargo:rustc-check-cfg=cfg(ossl110)
+  cargo:rustc-check-cfg=cfg(ossl110f)
+  cargo:rustc-check-cfg=cfg(ossl110g)
+  cargo:rustc-check-cfg=cfg(ossl110h)
+  cargo:rustc-check-cfg=cfg(ossl111)
+  cargo:rustc-check-cfg=cfg(ossl111b)
+  cargo:rustc-check-cfg=cfg(ossl111c)
+  cargo:rustc-check-cfg=cfg(ossl111d)
+  cargo:rustc-check-cfg=cfg(ossl300)
+  cargo:rustc-check-cfg=cfg(ossl310)
+  cargo:rustc-check-cfg=cfg(ossl320)
+  cargo:rustc-check-cfg=cfg(ossl330)
+  cargo:rustc-check-cfg=cfg(ossl340)
+  cargo:rustc-check-cfg=cfg(ossl400)
+  cargo:rustc-check-cfg=cfg(ossl410)
+  cargo:rerun-if-env-changed=X86_64_PC_WINDOWS_GNU_OPENSSL_NO_VENDOR
+  X86_64_PC_WINDOWS_GNU_OPENSSL_NO_VENDOR unset
+  cargo:rerun-if-env-changed=OPENSSL_NO_VENDOR
+  OPENSSL_NO_VENDOR = 1
+  cargo:rerun-if-env-changed=X86_64_PC_WINDOWS_GNU_OPENSSL_LIB_DIR
+  X86_64_PC_WINDOWS_GNU_OPENSSL_LIB_DIR unset
+  cargo:rerun-if-env-changed=OPENSSL_LIB_DIR
+  OPENSSL_LIB_DIR = D:\DSBot\DSBot-tmp\fluxdown-spike\openssl\lib
+  cargo:rerun-if-env-changed=X86_64_PC_WINDOWS_GNU_OPENSSL_INCLUDE_DIR
+  X86_64_PC_WINDOWS_GNU_OPENSSL_INCLUDE_DIR unset
+  cargo:rerun-if-env-changed=OPENSSL_INCLUDE_DIR
+  OPENSSL_INCLUDE_DIR = D:\DSBot\DSBot-tmp\fluxdown-spike\openssl\include
+  cargo:rustc-link-search=native=D:\DSBot\DSBot-tmp\fluxdown-spike\openssl\lib
+  cargo:include=D:\DSBot\DSBot-tmp\fluxdown-spike\openssl\include
+  cargo:rerun-if-changed=build/expando.c
+  cargo:rerun-if-env-changed=CC_x86_64-pc-windows-gnu
+  CC_x86_64-pc-windows-gnu = None
+  cargo:rerun-if-env-changed=CC_x86_64_pc_windows_gnu
+  CC_x86_64_pc_windows_gnu = None
+  cargo:rerun-if-env-changed=HOST_CC
+  HOST_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CFLAGS
+  HOST_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64_pc_windows_gnu
+  CFLAGS_x86_64_pc_windows_gnu = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64-pc-windows-gnu
+  CFLAGS_x86_64-pc-windows-gnu = None
+  CFLAGS = None
+  HOST_CFLAGS = None
+  CFLAGS_x86_64_pc_windows_gnu = None
+  CFLAGS_x86_64-pc-windows-gnu = None
+  cargo:warning=In file included from D:\DSBot\DSBot-tmp\fluxdown-spike\openssl\include/openssl/opensslv.h:125,
+  cargo:warning=                 from build/expando.c:1:
+  cargo:warning=D:\DSBot\DSBot-tmp\fluxdown-spike\openssl\include/openssl/macros.h:138:2: error: #error "The requested 
+API level higher than the configured API compatibility level"
+  cargo:warning=  138 | #error "The requested API level higher than the configured API compatibility level"
+  cargo:warning=      |  ^~~~~
+
+  --- stderr
+
+  thread 'main' (21960) panicked at D:\DSBot\DSBot-tmp\fluxdown-spike\cargo-home\registry\src\127.0.0.1-84e1bf2392cced6
+d\openssl-sys-0.9.118\build\main.rs:322:13:
+
+  Header expansion error:
+  Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"gcc.exe\" \
+"-O1\" \"-ffunction-sections\" \"-fdata-sections\" \"-g\" \"-gdwarf-2\" \"-fno-omit-frame-pointer\" \"-mno-omit-leaf-fr
+ame-pointer\" \"-m64\" \"-I\" \"D:\\\\DSBot\\\\DSBot-tmp\\\\fluxdown-spike\\\\openssl\\\\include\" \"-Wall\" \"-Wextra\
+" \"-E\" \"build/expando.c\"" }
+
+  Failed to find OpenSSL development headers.
+
+  You can try fixing this setting the `OPENSSL_DIR` environment variable
+  pointing to your OpenSSL installation or installing OpenSSL headers package
+  specific to your distribution:
+
+      # On Ubuntu
+      sudo apt-get install pkg-config libssl-dev
+      # On Arch Linux
+      sudo pacman -S pkgconf openssl
+      # On Fedora
+      sudo dnf install pkgconf perl-FindBin perl-IPC-Cmd openssl-devel
+      # On Alpine Linux
+      apk add pkgconf openssl-dev
+
+  See rust-openssl documentation for more information:
+
+      https://docs.rs/openssl
+
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...

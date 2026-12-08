@@ -1,0 +1,21 @@
+
+====== Rust runtime log session started at 2026-12-06 11:50:46 ======
+  pid: 19716
+  exe: D:\DSBot\DSBot-tmp\fluxdown-spike\target\debug\fluxdown.exe
+
+11:50:46.471 [logger] diagnostic filter source: build default
+11:50:46.472  INFO fluxdown_engine::logger: native\engine\src\logger.rs:723: [logger] tracing subscriber initialized
+
+====== Rust runtime log session started at 2026-12-06 11:50:46 ======
+  pid: 16760
+  exe: D:\DSBot\DSBot-tmp\fluxdown-spike\target\debug\fluxdown.exe
+
+11:50:46.504 [logger] diagnostic filter source: build default
+11:50:46.505  INFO fluxdown_engine::logger: native\engine\src\logger.rs:723: [logger] tracing subscriber initialized
+
+====== Rust runtime log session started at 2026-12-06 11:50:46 ======
+  pid: 7400
+  exe: D:\DSBot\DSBot-tmp\fluxdown-spike\target\debug\fluxdown.exe
+
+11:50:46.554 [logger] diagnostic filter source: build default
+11:50:46.555  INFO fluxdown_engine::logger: native\engine\src\logger.rs:723: [logger] tracing subscriber initialized

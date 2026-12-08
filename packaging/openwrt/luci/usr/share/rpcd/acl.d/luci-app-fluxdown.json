@@ -1,0 +1,18 @@
+{
+	"luci-app-fluxdown": {
+		"description": "Grant access to Cascade configuration",
+		"read": {
+			"uci": [ "fluxdown" ],
+			"ubus": {
+				"service": [ "list" ]
+			},
+			"file": {
+				"/usr/libexec/fluxdown/luci-token": [ "exec" ],
+				"/usr/libexec/fluxdown/luci-setup-code": [ "exec" ]
+			}
+		},
+		"write": {
+			"uci": [ "fluxdown" ]
+		}
+	}
+}

@@ -1,0 +1,43 @@
+﻿cargo :     Finished `test` profile [unoptimized + debuginfo] target(s) in 5.52s
+所在位置 行:1 字符: 616
++ ... Git\ucrt64\bin;" + $env:PATH; cargo test -p fluxdown_cli 2>&1 | Out-F ...
++                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `t...get(s) in 5.52s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running unittests src\lib.rs (target\debug\build\fluxdown_cli/128bdaf00ccb657a\out\fluxdown_cli-128bdaf00ccb657a.e
+xe)
+     Running unittests src\main.rs (target\debug\build\fluxdown_cli/cae11d32667c237e\out\fluxdown-cae11d32667c237e.exe)
+
+running 6 tests
+test config::tests::timeout_must_be_positive_integer ... ok
+test config::tests::entries_lists_all_keys_in_order ... ok
+test config::tests::set_get_roundtrip ... ok
+test config::tests::unset_clears_value ... ok
+test config::tests::toml_roundtrip_omits_unset_fields ... ok
+test config::tests::unknown_key_is_rejected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fluxdown_cli
+
+running 10 tests
+test native\cli\src\config.rs - config::config_path (line 150) - compile ... ok
+test native\cli\src\format.rs - format::parse_size (line 116) ... ok
+test native\cli\src\exit.rs - exit (line 8) ... ok
+test native\cli\src\format.rs - format::human_time (line 191) ... ok
+test native\cli\src\format.rs - format::rss_item_status_name (line 37) ... ok
+test native\cli\src\format.rs - format::status_name (line 10) ... ok
+test native\cli\src\client.rs - client::ClientError::new (line 33) ... ok
+test native\cli\src\format.rs - format::human_bytes (line 61) ... ok
+test native\cli\src\format.rs - format::percent (line 93) ... ok
+test native\cli\src\format.rs - format::truncate (line 166) ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+all doctests ran in 12.01s; merged doctests compilation took 11.73s

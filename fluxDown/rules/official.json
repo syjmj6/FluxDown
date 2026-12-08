@@ -1,0 +1,253 @@
+{
+  "format": "fluxdown-sniff-pack",
+  "packId": "official",
+  "sequence": 1795931191,
+  "engine": 1,
+  "issuedAt": "2026-11-29T05:46:31.749Z",
+  "rules": [
+    {
+      "id": "official.bilibili.track",
+      "version": 1,
+      "tier": "official",
+      "title": "哔哩哔哩：按 m4s 分片编号区分音轨 / 视频轨（CDN 域名）",
+      "stage": "track",
+      "match": {
+        "host": [
+          "bilibili.com",
+          "bilivideo.com",
+          "bilivideo.cn",
+          "acgvideo.com"
+        ]
+      },
+      "action": {
+        "kind": "track",
+        "source": "filenameOrUrl",
+        "pattern": "[-_](\\d{4,6})\\.m4s(?:[?#]|$)",
+        "group": 1,
+        "audio": [
+          "30216",
+          "30232",
+          "30280",
+          "30250",
+          "30251"
+        ],
+        "fallback": "video"
+      }
+    },
+    {
+      "id": "official.bilibili.track-page",
+      "version": 1,
+      "tier": "official",
+      "title": "哔哩哔哩：按 m4s 分片编号区分音轨 / 视频轨（站内页面）",
+      "stage": "track",
+      "match": {
+        "pageHost": [
+          "bilibili.com",
+          "bilivideo.com",
+          "bilivideo.cn",
+          "acgvideo.com"
+        ]
+      },
+      "action": {
+        "kind": "track",
+        "source": "filenameOrUrl",
+        "pattern": "[-_](\\d{4,6})\\.m4s(?:[?#]|$)",
+        "group": 1,
+        "audio": [
+          "30216",
+          "30232",
+          "30280",
+          "30250",
+          "30251"
+        ],
+        "fallback": "video"
+      }
+    },
+    {
+      "id": "official.cctv.no-hooks",
+      "version": 1,
+      "tier": "official",
+      "title": "央视：不装页面钩子（h5e 解密检测到原生方法被包装会故意花屏）",
+      "stage": "page",
+      "match": {
+        "pageHost": [
+          "cctv.com",
+          "cntv.cn",
+          "yangshipin.cn"
+        ]
+      },
+      "action": {
+        "kind": "hooks",
+        "mode": "off"
+      }
+    },
+    {
+      "id": "official.douyin.title",
+      "version": 1,
+      "tier": "official",
+      "title": "抖音：视频描述作为文件名",
+      "stage": "page",
+      "match": {
+        "pageHost": [
+          "douyin.com"
+        ]
+      },
+      "action": {
+        "kind": "title",
+        "selector": "[data-e2e=\"video-desc\"]"
+      }
+    },
+    {
+      "id": "official.douyin.track",
+      "version": 1,
+      "tier": "official",
+      "title": "抖音：按 media-audio / media-video 路径区分分离的音轨 / 视频轨（CDN 域名）",
+      "stage": "track",
+      "match": {
+        "host": [
+          "douyinvod.com"
+        ]
+      },
+      "action": {
+        "kind": "track",
+        "source": "filenameOrUrl",
+        "pattern": "media-(audio|video)-",
+        "group": 1,
+        "audio": [
+          "audio"
+        ],
+        "fallback": "video"
+      }
+    },
+    {
+      "id": "official.douyin.track-page",
+      "version": 1,
+      "tier": "official",
+      "title": "抖音：按 media-audio / media-video 路径区分分离的音轨 / 视频轨（站内页面）",
+      "stage": "track",
+      "match": {
+        "pageHost": [
+          "douyin.com"
+        ]
+      },
+      "action": {
+        "kind": "track",
+        "source": "filenameOrUrl",
+        "pattern": "media-(audio|video)-",
+        "group": 1,
+        "audio": [
+          "audio"
+        ],
+        "fallback": "video"
+      }
+    },
+    {
+      "id": "official.lanzou.extract",
+      "version": 1,
+      "tier": "official",
+      "title": "蓝奏云：从 ajaxm.php 响应提取直链",
+      "stage": "body",
+      "match": {
+        "url": [
+          "*/ajaxm.php*"
+        ]
+      },
+      "action": {
+        "kind": "extract",
+        "when": [
+          {
+            "path": "zt",
+            "equals": 1
+          }
+        ],
+        "fields": {
+          "dom": "dom",
+          "url": "url",
+          "name": "inf"
+        },
+        "emit": {
+          "mode": "preempt",
+          "url": {
+            "resolve": {
+              "base": "${dom}",
+              "ref": "${url}",
+              "bareQueryPrefix": "/file/"
+            }
+          },
+          "filename": "${name}"
+        }
+      }
+    },
+    {
+      "id": "official.youtube.miniplayer-float",
+      "version": 1,
+      "tier": "official",
+      "title": "YouTube：迷你播放器里浮钮避开顶部的展开 / 关闭按钮",
+      "stage": "page",
+      "match": {
+        "pageHost": [
+          "youtube.com"
+        ]
+      },
+      "action": {
+        "kind": "player",
+        "selector": ".html5-video-player.ytp-player-minimized, .html5-video-player.ytp-miniplayer-active, ytd-miniplayer[active]",
+        "float": "inset",
+        "top": 52
+      }
+    },
+    {
+      "id": "official.youtube.ignore-googlevideo",
+      "version": 1,
+      "tier": "official",
+      "title": "YouTube：googlevideo 播放分片（UMP 流）不是可下载文件",
+      "stage": "response",
+      "match": {
+        "host": [
+          "googlevideo.com"
+        ],
+        "pageHost": [
+          "youtube.com",
+          "youtube-nocookie.com"
+        ]
+      },
+      "action": {
+        "kind": "ignore"
+      }
+    },
+    {
+      "id": "official.youtube.watch-page",
+      "version": 1,
+      "tier": "official",
+      "title": "YouTube：播放页（含手机版 m.youtube.com）交给桌面端 / NAS 的解析插件",
+      "stage": "dom",
+      "match": {
+        "pageHost": [
+          "youtube.com"
+        ],
+        "url": [
+          "*://www.youtube.com/watch?*",
+          "*://youtube.com/watch?*",
+          "*://m.youtube.com/watch?*",
+          "*://music.youtube.com/watch?*",
+          "*://www.youtube.com/shorts/*",
+          "*://youtube.com/shorts/*",
+          "*://m.youtube.com/shorts/*",
+          "*://www.youtube.com/live/*",
+          "*://youtube.com/live/*",
+          "*://m.youtube.com/live/*"
+        ]
+      },
+      "action": {
+        "kind": "dom",
+        "selector": "#movie_player video, #shorts-player video, .html5-video-player video",
+        "attr": "src",
+        "emit": {
+          "mode": "resource",
+          "url": "${page}",
+          "type": "video"
+        }
+      }
+    }
+  ]
+}

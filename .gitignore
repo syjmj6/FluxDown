@@ -1,0 +1,15 @@
+target/
+node_modules/
+bun-data/
+cargo-home/
+openssl/
+*.exe
+*.dll
+*.pem
+*.key
+*.env
+*.zip
+*.m4s
+*.crate
+dl-grab/
+py-ytdlp/

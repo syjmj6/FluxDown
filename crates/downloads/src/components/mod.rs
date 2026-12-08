@@ -1,0 +1,15 @@
+pub(crate) mod conflict_badge;
+pub(crate) mod file_icon;
+pub(crate) mod group_visuals;
+pub(crate) mod particle_ring;
+mod power_prompt;
+pub(crate) mod segment_progress;
+pub(crate) mod selection_bar;
+pub(crate) mod sidebar;
+pub(crate) mod sidebar_layout;
+pub(crate) mod status_bar;
+mod status_proxy;
+pub(crate) mod task_drag;
+pub(crate) mod task_table;
+pub(crate) mod threads_risk;
+pub(crate) mod title_bar;
