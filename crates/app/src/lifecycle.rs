@@ -123,6 +123,14 @@ pub fn shutdown_request_on_app_quit(
     }
     desktop.quitting = true;
     desktop.client.stop_service_bootstrap();
+    // 兜底：3 秒后强杀 agent 子进程（agent 未自行退出时）
+    {
+        let bootstrap = desktop.client.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(3));
+            bootstrap.kill_spawned();
+        });
+    }
     Some(
         desktop
             .client

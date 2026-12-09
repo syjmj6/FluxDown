@@ -23,6 +23,7 @@ const LAUNCH_RETRY_INTERVAL: Duration = Duration::from_secs(10);
 
 #[derive(Default)]
 struct BootstrapState {
+    child_pid: std::sync::Arc<std::sync::atomic::AtomicU32>,
     generation: u64,
     running: bool,
     reapers: Vec<tokio::task::JoinHandle<()>>,
@@ -165,6 +166,26 @@ impl ServiceBootstrap {
 
     /// 本进程是否拉起过 agent：界面启动时据此区分「冷启动服务」与「打开已驻留的应用」。
     #[must_use]
+    /// 强杀拉起的 agent 子进程（退出兜底，agent 未自行退出时）
+    pub fn kill_spawned(&self) {
+        use std::sync::atomic::Ordering;
+        let pid = self.state.child_pid.load(Ordering::Acquire);
+        if pid == 0 { return; }
+        #[cfg(windows)]
+        {
+            let _ = std::process::Command::new("taskkill")
+                .args(["/F", "/T", "/PID", &pid.to_string()])
+                .output();
+        }
+        #[cfg(unix)]
+        {
+            let _ = std::process::Command::new("kill")
+                .args(["-9", &pid.to_string()])
+                .output();
+        }
+        self.state.child_pid.store(0, Ordering::Release);
+    }
+
     pub fn spawned_agent(&self) -> bool {
         self.spawned.load(Ordering::Acquire)
     }
