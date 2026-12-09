@@ -4887,5 +4887,10 @@
   "videoGrabPlaceholder": "Paste a video page URL (YouTube / Bilibili...)",
   "videoGrabButton": "Grab",
   "videoGrabBusy": "Grabbing...",
-  "videoGrabDone": "Downloading: {title} (task {id})"
+  "videoGrabDone": "Downloading: {title} (task {id})",
+  "videoGrabTitle": "Video site grab",
+  "videoGrabHint": "Paste a video page URL (YouTube / Bilibili) — resolves and queues the download",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Grab",
+  "videoGrabNeedUrl": "Please enter a video page URL first"
 }

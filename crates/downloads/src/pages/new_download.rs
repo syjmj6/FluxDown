@@ -89,6 +89,32 @@ use gpui_component::{
     v_flex,
 };
 
+/// 定位 yt-dlp：数据目录托管 `bin/yt-dlp[.exe]` → 系统 PATH（Windows `where` / Unix `which`）。
+/// 找不到返回 PATH 中的 `yt-dlp`（让 Command 报「程序找不到」而不是静默失败）。
+fn resolve_ytdlp() -> std::path::PathBuf {
+    if let Some(data_dir) = std::env::var_os("FLUXDOWN_DATA_DIR").map(std::path::PathBuf::from) {
+        let managed = data_dir.join("bin").join(if cfg!(windows) { "yt-dlp.exe" } else { "yt-dlp" });
+        if managed.is_file() {
+            return managed;
+        }
+    }
+    let exe = if cfg!(windows) { "yt-dlp.exe" } else { "yt-dlp" };
+    let probe = if cfg!(windows) {
+        std::process::Command::new("where").arg(exe).output()
+    } else {
+        std::process::Command::new("which").arg(exe).output()
+    };
+    if probe.as_ref().map(|o| o.status.success()).unwrap_or(false) {
+        let stdout = probe.expect("probe succeeded").stdout;
+        let path = String::from_utf8_lossy(&stdout);
+        let path = path.lines().next().unwrap_or("").trim();
+        if !path.is_empty() {
+            return std::path::PathBuf::from(path);
+        }
+    }
+    std::path::PathBuf::from(exe)
+}
+
 /// 页脚「下载到」触发器最大宽度（超长设备名省略）。
 const TARGET_PICKER_MAX_WIDTH: f32 = 220.;
 /// 链接停止变化多久后才查询站点凭据（逐键输入时不逐字符发 RPC）。
@@ -436,6 +462,10 @@ pub struct NewDownloadView {
     category_dir_manually_edited: bool,
     /// 自动模式按当前输入预测出的分类目录（触发器显示命中分类）；变化时同步更新，渲染只读。
     category_predicted: Option<String>,
+    /// 视频站抓取：贴视频页 URL → yt-dlp 解析 → 直链进链接框并提交。
+    grab_url: Entity<InputState>,
+    /// 抓取进行中（防重复点击）。
+    grabbing: bool,
 }
 
 type DuplicateScope = fn(&App) -> Option<(&[fluxdown_protocol::TaskDto], &str)>;
@@ -461,6 +491,10 @@ impl NewDownloadView {
             InputState::new(window, cx)
                 .default_value(context.save_dir.clone())
                 .placeholder(strings.save_dir_placeholder.clone())
+        });
+        // 视频站抓取输入框（YouTube / Bilibili 等 yt-dlp 支持站点）
+        let grab_url = cx.new(|cx| {
+            InputState::new(window, cx).placeholder(strings.video_grab_placeholder.clone())
         });
         let custom_threads = cx.new(|cx| {
             InputState::new(window, cx)
@@ -564,6 +598,8 @@ impl NewDownloadView {
             category_written_dir: None,
             category_dir_manually_edited: false,
             category_predicted: None,
+            grab_url,
+            grabbing: false,
         };
         this.refresh_entries(window, cx);
         if this.category_mode != CategoryMode::Auto {
@@ -1378,6 +1414,96 @@ impl NewDownloadView {
         self.submit_requests(built, window, cx);
     }
 
+    /// 视频站抓取：yt-dlp 解析页面 → 直链写入链接框 → 立即提交（任务进下载队列）。
+    /// v1：YouTube / Bilibili 等 yt-dlp 支持站点；单视频，不做批量/播放列表。
+    fn grab_video(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.grabbing {
+            return;
+        }
+        let url = self.grab_url.read(cx).value().trim().to_owned();
+        if url.is_empty() {
+            window.push_notification(
+                toast::warning(
+                    self.translator.read(cx).text("videoGrabNeedUrl").to_owned(),
+                ),
+                cx,
+            );
+            return;
+        }
+        let page_url = url.clone();
+        let translator = self.translator.clone();
+        self.grabbing = true;
+        cx.notify();
+        cx.spawn_in(window, async move |this, cx| {
+            // yt-dlp 是阻塞子进程：后台执行器等它，不卡 UI
+            let (direct, notice) = cx
+                .background_executor()
+                .spawn(async move {
+                    let ytdlp = resolve_ytdlp();
+                    let output = std::process::Command::new(&ytdlp).args([
+                        "--dump-json",
+                        "--no-playlist",
+                        "--no-warnings",
+                        "--format",
+                        "best/bestvideo*+bestaudio",
+                        &page_url,
+                    ]).output();
+                    match output {
+                        Ok(o) if o.status.success() => {
+                            let text = String::from_utf8_lossy(&o.stdout);
+                            let info: serde_json::Value = text
+                                .lines()
+                                .last()
+                                .and_then(|l| serde_json::from_str(l).ok())
+                                .unwrap_or(serde_json::Value::Null);
+                            let direct = info
+                                .get("url")
+                                .and_then(serde_json::Value::as_str)
+                                .or_else(|| {
+                                    info.get("formats")
+                                        .and_then(serde_json::Value::as_array)
+                                        .and_then(|f| f.last())
+                                        .and_then(|f| f.get("url"))
+                                        .and_then(serde_json::Value::as_str)
+                        })
+                                .map(|u| u.to_owned());
+                            let title = info
+                                .get("title")
+                                .and_then(serde_json::Value::as_str)
+                                .unwrap_or("video");
+                            (direct, format!("已抓取并入队：{title}"))
+                        }
+                        Ok(o) => {
+                            let stderr = String::from_utf8_lossy(&o.stderr);
+                            let detail = stderr.lines().last().unwrap_or("解析失败").to_owned();
+                            (None, format!("抓取失败：{detail}"))
+                        }
+                        Err(e) => (None, format!("yt-dlp 启动失败：{e}")),
+                    }
+                })
+                .await;
+            let _ = translator; // translator 在 UI 线程取文案（回填时现读）
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.grabbing = false;
+                match direct {
+                    Some(direct) => {
+                        this.urls.update(cx, |state, cx| state.set_value(direct, window, cx));
+                        this.refresh_entries(window, cx);
+                        this.submit(false, None, window, cx);
+                        window.push_notification(toast::success(notice), cx);
+                    }
+                    None => {
+                        window.push_notification(
+                            toast::error(notice.clone()),
+                            cx,
+                        );
+                    }
+                }
+            });
+        })
+        .detach();
+    }
+
     fn submit_requests(
         &mut self,
         built: BuiltRequests,
@@ -1993,6 +2119,51 @@ impl NewDownloadView {
 
     /// 链接：标签行左侧是批量条数与格式说明（悬停查看），右侧是种子 / 文本导入（批量时另有
     /// 导出）；输入框下方只在需要时出现范围预览、错误、批量重复提示与捕获说明。
+    /// 视频站抓取卡片：贴视频页 URL → yt-dlp 解析 → 直链进链接框并提交。
+    fn render_video_grab(&self, cx: &mut Context<Self>) -> Div {
+        let theme = active_theme(cx);
+        let tokens = theme.tokens().clone();
+        let grab_label = self
+            .translator
+            .read(cx)
+            .text("videoGrabButton")
+            .to_owned();
+        v_flex()
+            .gap(tokens.spacing.xs)
+            .child(
+                h_flex()
+                    .items_center()
+                    .gap(tokens.spacing.xs)
+                    .child(field_label(self.translator.read(cx).text("videoGrabTitle").to_owned(), cx))
+                    .child(
+                        div()
+                            .text_size(tokens.typography.xs.size)
+                            .line_height(tokens.typography.xs.line_height)
+                            .text_color(tokens.colors.muted_foreground)
+                            .child(self.translator.read(cx).text("videoGrabHint").to_owned()),
+                    ),
+            )
+            .child(
+                h_flex()
+                    .gap(tokens.spacing.sm)
+                    .child(
+                        Input::new(&self.grab_url.clone())
+                            .control(cx)
+                            .flex_1(),
+                    )
+                    .child(
+                        Button::new("new-download-video-grab")
+                            .primary()
+                            .label(grab_label)
+                            .control(cx)
+                            .disabled(self.grabbing)
+                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                            this.grab_video(window, cx);
+                        })),
+                    ),
+            )
+    }
+
     fn render_urls(&self, cx: &mut Context<Self>) -> Div {
         let theme = active_theme(cx);
         let tokens = theme.tokens().clone();
@@ -2509,6 +2680,7 @@ impl NewDownloadView {
             .px(tokens.spacing.lg)
             .pt(tokens.spacing.md)
             .pb(tokens.spacing.lg)
+            .child(self.render_video_grab(cx))
             .child(self.render_urls(cx))
             .children(self.render_file_card(window, cx))
             .child(self.render_save_dir(cx))
