@@ -18,10 +18,17 @@ jobs:
         run: bun install && bun run build
       - name: Build desktop
         run: cargo build --release -p fluxdown_ui_app
+      - name: Build agent
+        run: cargo build --release -p fluxdown_agent
+      - name: Build daemon
+        run: cargo build --release -p fluxdown_daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: cascade-windows-desktop
-          path: target/release/fluxdown-desktop.exe
+          name: cascade-windows-full
+          path: |
+            target/release/fluxdown-desktop.exe
+            target/release/fluxdown-agent.exe
+            target/release/fluxdownd.exe
 
   build-macos:
     runs-on: macos-latest
@@ -36,7 +43,14 @@ jobs:
         run: bun install && bun run build
       - name: Build desktop
         run: cargo build --release -p fluxdown_ui_app
+      - name: Build agent
+        run: cargo build --release -p fluxdown_agent
+      - name: Build daemon
+        run: cargo build --release -p fluxdown_daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: cascade-macos-desktop
-          path: target/release/fluxdown-desktop
+          name: cascade-macos-full
+          path: |
+            target/release/fluxdown-desktop
+            target/release/fluxdown-agent
+            target/release/fluxdownd
