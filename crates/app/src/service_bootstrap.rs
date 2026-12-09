@@ -23,7 +23,6 @@ const LAUNCH_RETRY_INTERVAL: Duration = Duration::from_secs(10);
 
 #[derive(Default)]
 struct BootstrapState {
-    child_pid: std::sync::Arc<std::sync::atomic::AtomicU32>,
     generation: u64,
     running: bool,
     reapers: Vec<tokio::task::JoinHandle<()>>,
@@ -143,6 +142,8 @@ pub(crate) enum EnsureOutcome {
 
 pub struct ServiceBootstrap {
     state: Arc<Mutex<BootstrapState>>,
+    /// 本进程拉起的 agent 子进程 pid（独立于 state mutex，kill_spawned 同步路径可访问；0 = 无）。
+    child_pid: Arc<std::sync::atomic::AtomicU32>,
     /// 完全退出或 agent 已声明退出后置位：此后连接拒绝不再拉起 agent。
     stopped: AtomicBool,
     /// 本进程曾拉起过 agent（即本次启动是 Cascade 服务的冷启动）。
@@ -154,6 +155,7 @@ impl ServiceBootstrap {
     pub fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(BootstrapState::default())),
+            child_pid: Arc::new(std::sync::atomic::AtomicU32::new(0)),
             stopped: AtomicBool::new(false),
             spawned: AtomicBool::new(false),
         }
@@ -169,7 +171,7 @@ impl ServiceBootstrap {
     /// 强杀拉起的 agent 子进程（退出兜底，agent 未自行退出时）
     pub fn kill_spawned(&self) {
         use std::sync::atomic::Ordering;
-        let pid = self.state.child_pid.load(Ordering::Acquire);
+        let pid = self.child_pid.load(Ordering::Acquire);
         if pid == 0 { return; }
         #[cfg(windows)]
         {
@@ -183,7 +185,7 @@ impl ServiceBootstrap {
                 .args(["-9", &pid.to_string()])
                 .output();
         }
-        self.state.child_pid.store(0, Ordering::Release);
+        self.child_pid.store(0, Ordering::Release);
     }
 
     pub fn spawned_agent(&self) -> bool {
@@ -229,6 +231,8 @@ impl ServiceBootstrap {
         state.generation = state.generation.saturating_add(1);
         let generation = state.generation;
         state.running = true;
+        self.child_pid
+            .store(child.id().map_or(0, |id| id as u32), Ordering::Release);
         self.spawned.store(true, Ordering::Release);
         log::info!(
             "spawned fluxdown-agent {program} (generation {generation}, pid {:?})",
@@ -236,6 +240,7 @@ impl ServiceBootstrap {
         );
         let spawned_at = Instant::now();
         let bootstrap_state = self.state.clone();
+        let child_pid = self.child_pid.clone();
         state.reapers.push(tokio::spawn(async move {
             // agent 常驻、与界面解耦，通常比界面活得久；先于界面退出（崩溃、锁冲突）才会记到。
             // macOS 经 `open -g` 拉起时这里等的是 `open` 本身，立即成功退出属正常。
@@ -267,6 +272,8 @@ impl ServiceBootstrap {
                 }
             };
             let mut state = bootstrap_state.lock().await;
+            // child 已退出：清 pid 记录，防 pid 被系统复用后被 kill_spawned 误杀
+            child_pid.store(0, Ordering::Release);
             if state.generation == generation {
                 if let Some(exit) = exit {
                     state.health.record_exit(Instant::now(), exit);
