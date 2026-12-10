@@ -10,8 +10,9 @@ use fluxdown_ui_components::{
 use fluxdown_ui_i18n::Translator;
 use fluxdown_ui_theme::active_theme;
 use gpui::{
-    App, AppContext as _, ClickEvent, Context, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Window, div, prelude::FluentBuilder as _,
+    App, AppContext as _, ClickEvent, Context, Entity, FontWeight, ImageSource, IntoElement,
+    ParentElement, Render, RenderImage, SharedString, Styled, Window, div, img, px,
+    prelude::FluentBuilder as _,
 };
 use gpui_component::{
     Disableable as _, WindowExt as _,
@@ -25,6 +26,16 @@ use crate::dialogs::{code_step, password_field};
 use crate::errors::{ErrorContext, error_text};
 use crate::verification::{CodeChallenge, spawn_ticker};
 use crate::{AccountCommand, AccountPort, t, t_with};
+use image::Frame;
+
+/// 从 data URI 或裸 base64 解出 PNG 字节。
+fn decode_data_uri(uri: &str) -> Option<Vec<u8>> {
+    use base64::Engine as _;
+    let payload = uri.split(',').last()?;
+    base64::engine::general_purpose::STANDARD
+        .decode(payload.as_bytes())
+        .ok()
+}
 
 pub(crate) struct RegisterDialog {
     translator: Entity<Translator>,
@@ -33,6 +44,9 @@ pub(crate) struct RegisterDialog {
     password_input: Entity<InputState>,
     nickname_input: Entity<InputState>,
     code_input: Entity<InputState>,
+    captcha_input: Entity<InputState>,
+    captcha_id: Option<String>,
+    captcha_image: Option<Arc<RenderImage>>,
     verification_required: bool,
     challenge: Option<CodeChallenge>,
     /// 验证码计时器代际：新一轮验证码 / 返回时作废旧计时器。
@@ -117,6 +131,8 @@ impl RegisterDialog {
         let nickname_input =
             cx.new(|cx| InputState::new(window, cx).placeholder(nickname_placeholder));
         let code_input = cx.new(|cx| InputState::new(window, cx).placeholder(code_placeholder));
+        let captcha_placeholder = t(translator.read(cx), "accountCaptchaPlaceholder");
+        let captcha_input = cx.new(|cx| InputState::new(window, cx).placeholder(captcha_placeholder));
         for input in [&email_input, &password_input, &nickname_input, &code_input] {
             cx.subscribe_in(input, window, |this, _, event, window, cx| {
                 if matches!(event, InputEvent::PressEnter { .. }) {
@@ -129,20 +145,61 @@ impl RegisterDialog {
             })
             .detach();
         }
-        Self {
+        let mut this = Self {
             translator,
             port,
             email_input,
             password_input,
             nickname_input,
             code_input,
+            captcha_input,
+            captcha_id: None,
+            captcha_image: None,
             verification_required: false,
             challenge: None,
             challenge_generation: 0,
             busy: false,
             resending: false,
             error: None,
-        }
+        };
+        this.load_captcha(window, cx);
+        this
+    }
+
+    /// 拉取图形验证码并解码渲染。
+    fn load_captcha(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let future = self.port.execute(AccountCommand::Auth {
+            method: fluxdown_protocol::method::AGENT_AUTH_CAPTCHA,
+            params: serde_json::json!({}),
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = future.await;
+            let Ok(()) = this.update_in(cx, |this, _window, cx| {
+                let Ok(value) = result else {
+                    return;
+                };
+                let image = value.get("image").and_then(|v| v.as_str()).map(|s| s.to_owned());
+                let captcha_id = value
+                    .get("captcha_id")
+                    .or_else(|| value.get("captchaId"))
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_owned());
+                if let Some(image) = image {
+                    if let Some(bytes) = decode_data_uri(&image) {
+                        if let Ok(dynamic) = image::load_from_memory(&bytes) {
+                            this.captcha_image = Some(Arc::new(RenderImage::new(vec![Frame::new(
+                                dynamic.to_rgba8(),
+                            )])));
+                        }
+                    }
+                }
+                this.captcha_id = captcha_id;
+                cx.notify();
+            }) else {
+                return;
+            };
+        })
+        .detach();
     }
 
     fn t(&self, key: &str, cx: &App) -> SharedString {
@@ -163,6 +220,12 @@ impl RegisterDialog {
         let mut params = serde_json::json!({"email": email, "password": password});
         if !nickname.is_empty() {
             params["nickname"] = serde_json::Value::String(nickname);
+        }
+        if let Some(captcha_id) = &self.captcha_id {
+            params["captchaId"] = serde_json::Value::String(captcha_id.clone());
+            params["captchaAnswer"] = serde_json::Value::String(
+                self.captcha_input.read(cx).value().trim().to_owned(),
+            );
         }
         Some(params)
     }
@@ -308,6 +371,9 @@ impl RegisterDialog {
                     }
                     Err(error) => {
                         this.error = Some(error_text(this.translator.read(cx), &error, context));
+                        if method == fluxdown_protocol::method::AGENT_AUTH_REGISTER {
+                            this.load_captcha(window, cx);
+                        }
                     }
                 }
                 cx.notify();
@@ -435,6 +501,34 @@ impl Render for RegisterDialog {
                 .child(form_field(
                     self.t("accountFieldNickname", cx),
                     Input::new(&self.nickname_input).control(cx).w_full(),
+                    None,
+                    cx,
+                ))
+                .child(form_field(
+                    self.t("accountFieldCaptcha", cx),
+                    h_flex()
+                        .gap(active_theme(cx).tokens().spacing.sm)
+                        .child(
+                            div().when_some(self.captcha_image.as_ref(), |div, image| {
+                                div.child(
+                                    img(ImageSource::Render(Arc::clone(image)))
+                                        .w(px(140.))
+                                        .h(px(50.))
+                                        .rounded(px(6.)),
+                                )
+                            }),
+                        )
+                        .child(Input::new(&self.captcha_input).control(cx).w_full())
+                        .child(
+                            Button::new("account-captcha-refresh")
+                                .ghost()
+                                .label(self.t("accountCaptchaRefresh", cx))
+                                .control(cx)
+                                .disabled(self.busy)
+                                .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                                    this.load_captcha(window, cx);
+                                })),
+                        ),
                     None,
                     cx,
                 ))

@@ -4884,13 +4884,12 @@
   "offlineErrorNotFound": "任务已不存在。",
   "offlineErrorSourceUnsupported": "该链接需要本机下载：分段流媒体或插件给出的链接云端无法使用。",
   "videoGrabTitle": "视频站抓取",
-  "videoGrabPlaceholder": "贴视频页链接（YouTube / B 站等）",
+  "videoGrabPlaceholder": "https://www.bilibili.com/video/BV...",
   "videoGrabButton": "抓取",
   "videoGrabBusy": "抓取中...",
   "videoGrabDone": "已进下载队列：{title}（任务 {id}）",
-  "videoGrabTitle": "视频站抓取",
   "videoGrabHint": "贴视频页链接（YouTube / B 站等），自动解析直链并加入下载队列",
-  "videoGrabPlaceholder": "https://www.bilibili.com/video/BV...",
-  "videoGrabButton": "抓取",
-  "videoGrabNeedUrl": "请先输入视频页链接"
+  "videoGrabNeedUrl": "请先输入视频页链接",
+  "accountCaptchaPlaceholder": "图形验证码",
+  "accountCaptchaRefresh": "换一张"
 }

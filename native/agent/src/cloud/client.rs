@@ -1562,7 +1562,9 @@ impl CloudError {
         }
         let by_code = match self.code.as_deref() {
             Some("invalid_credentials") => Some(ErrorReason::InvalidCredentials),
-            Some("invalid_code") => Some(ErrorReason::InvalidVerificationCode),
+            Some("invalid_code") | Some("captcha_invalid") => {
+                Some(ErrorReason::InvalidVerificationCode)
+            }
             Some("wrong_password") => Some(ErrorReason::WrongPassword),
             Some("rate_limited") => Some(ErrorReason::RateLimited),
             Some("email_taken") => Some(ErrorReason::EmailTaken),

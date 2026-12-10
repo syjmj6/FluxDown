@@ -48,6 +48,13 @@ impl CloudAuthService {
             .await
     }
 
+    /// 图形验证码（注册防刷）：GET /api/v1/auth/captcha，返回 { captchaId, image }。
+    pub async fn captcha(&self) -> Result<Value, CloudError> {
+        self.client
+            .public::<(), Value>(Method::GET, "/api/v1/auth/captcha", None)
+            .await
+    }
+
     pub async fn send_code<P: Serialize>(&self, request: &P) -> Result<Value, CloudError> {
         self.client
             .public(Method::POST, "/api/v1/auth/code/send", Some(request))

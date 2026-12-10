@@ -297,6 +297,7 @@ pub const DAEMON_MIGRATION_GATEWAY_ACK: &str = "daemon.migration.gatewayAck";
 
 pub const AGENT_SESSION_GET: &str = "agent.session.get";
 pub const AGENT_AUTH_REGISTER: &str = "agent.auth.register";
+pub const AGENT_AUTH_CAPTCHA: &str = "agent.auth.captcha";
 pub const AGENT_AUTH_REGISTER_VERIFY: &str = "agent.auth.registerVerify";
 pub const AGENT_AUTH_LOGIN: &str = "agent.auth.login";
 pub const AGENT_AUTH_LOGIN_VERIFY: &str = "agent.auth.loginVerify";

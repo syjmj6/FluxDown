@@ -4884,13 +4884,12 @@
   "offlineErrorNotFound": "This task no longer exists.",
   "offlineErrorSourceUnsupported": "This link needs to be downloaded on this device: segmented streams and plugin-provided links can't be used by the cloud.",
   "videoGrabTitle": "Video site grab",
-  "videoGrabPlaceholder": "Paste a video page URL (YouTube / Bilibili...)",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
   "videoGrabButton": "Grab",
   "videoGrabBusy": "Grabbing...",
   "videoGrabDone": "Downloading: {title} (task {id})",
-  "videoGrabTitle": "Video site grab",
   "videoGrabHint": "Paste a video page URL (YouTube / Bilibili) — resolves and queues the download",
-  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
-  "videoGrabButton": "Grab",
-  "videoGrabNeedUrl": "Please enter a video page URL first"
+  "videoGrabNeedUrl": "Please enter a video page URL first",
+  "accountCaptchaPlaceholder": "Captcha code",
+  "accountCaptchaRefresh": "Refresh image"
 }

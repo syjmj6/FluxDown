@@ -376,6 +376,9 @@ impl GatewayService {
             method::AGENT_AUTH_REGISTER => {
                 cloud_value(self.auth.register(&params_or_empty(request.params)).await)
             }
+            method::AGENT_AUTH_CAPTCHA => {
+                cloud_value(self.auth.captcha().await)
+            }
             method::AGENT_AUTH_REGISTER_VERIFY => cloud_value(
                 self.auth
                     .register_verify(&params_or_empty(request.params))
