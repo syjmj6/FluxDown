@@ -198,10 +198,11 @@ impl AccountView {
         }
     }
 
-    /// 套餐购买对话框；断线 / 退出中不打开。
-    pub(crate) fn open_plan_purchase(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// 「升级套餐」：用系统浏览器打开落地页订阅区（xyzwg.cn/#pricing），
+    /// 订阅与支付在网站完成；断线 / 退出中不打开。
+    pub(crate) fn open_plan_purchase(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if !self.signing_out && !self.controller(cx).is_stale() {
-            crate::dialogs::plan_purchase::open(&self.host, window, cx);
+            cx.open_url("https://xyzwg.cn/#pricing");
         }
     }
 
@@ -888,6 +889,7 @@ impl Render for AccountView {
                 logged_in,
                 disabled,
                 sync_now_busy: self.sync_now_busy || self.sync_now_hold.is_held(),
+                cloud_connected: self.host.read(cx).controller.cloud_connected(),
             },
             &sync,
             (!self.host.read(cx).controller.is_stale()

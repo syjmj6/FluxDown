@@ -28,6 +28,9 @@ pub(crate) struct CloudFeaturesState {
     pub disabled: bool,
     /// 「立即同步」在途（含最短可见保持）。
     pub sync_now_busy: bool,
+    /// 云端连接是否就绪（session 存在且 cloud_connection == Connected）。
+    /// 未就绪时同步副标题不显示「已同步」，改为「等待云端连接」。
+    pub cloud_connected: bool,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -45,6 +48,7 @@ pub(crate) fn render(
         logged_in,
         disabled,
         sync_now_busy,
+        cloud_connected,
     } = state;
     let heading = t(translator, "accountGroupCloudFeatures");
     let desc = t(translator, "accountCloudFeaturesDesc");
@@ -66,6 +70,7 @@ pub(crate) fn render(
                     sync,
                     disabled,
                     sync_now_busy,
+                    cloud_connected,
                     cx,
                 ))
                 .when(logged_in && sync.enabled, |card| {
@@ -168,11 +173,16 @@ fn config_sync_row(
     sync: &SyncStatusDto,
     disabled: bool,
     sync_now_busy: bool,
+    cloud_connected: bool,
     cx: &mut Context<AccountView>,
 ) -> impl IntoElement {
     let title = t(translator, "cloudSyncTitle");
     let phase = sync_phase(logged_in, sync);
-    let subtitle = sync_subtitle(translator, phase);
+    let subtitle = if !cloud_connected && logged_in && sync.enabled {
+        t(translator, "cloudSyncStatusWaitingCloud")
+    } else {
+        sync_subtitle(translator, phase)
+    };
     let login_required_label = t(translator, "cloudSyncLoginRequired");
     let checked = sync.enabled;
     let switch_disabled = disabled || !logged_in;

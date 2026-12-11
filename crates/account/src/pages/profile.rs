@@ -509,41 +509,54 @@ fn plan_row(
         .items_center()
         .gap(tokens.spacing.md)
         .child(
-            h_flex()
+            v_flex()
                 .flex_1()
                 .min_w_0()
-                .items_center()
-                .gap(tokens.spacing.sm)
+                .items_start()
+                .gap(tokens.spacing.xs)
+                .child(
+                    h_flex()
+                        .w_full()
+                        .items_center()
+                        .gap(tokens.spacing.sm)
+                        .child(
+                            div()
+                                .flex_none()
+                                .text_size(tokens.typography.sm.size)
+                                .line_height(tokens.typography.sm.line_height)
+                                .text_color(tokens.colors.muted_foreground)
+                                .child(t(translator, "accountPlanLabel")),
+                        )
+                        .child(
+                            div()
+                                .min_w_0()
+                                .truncate()
+                                .text_size(tokens.typography.sm.size)
+                                .line_height(tokens.typography.sm.line_height)
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(tokens.colors.foreground)
+                                .child(plan_name),
+                        )
+                        .when_some(badge, |this, badge| this.child(badge))
+                        .when_some(subscription_until, |this, text| {
+                            this.child(
+                                div()
+                                    .min_w_0()
+                                    .truncate()
+                                    .text_size(tokens.typography.xs.size)
+                                    .line_height(tokens.typography.xs.line_height)
+                                    .text_color(tokens.colors.muted_foreground)
+                                    .child(text),
+                            )
+                        }),
+                )
                 .child(
                     div()
-                        .flex_none()
-                        .text_size(tokens.typography.sm.size)
-                        .line_height(tokens.typography.sm.line_height)
+                        .text_size(tokens.typography.xs.size)
+                        .line_height(tokens.typography.xs.line_height)
                         .text_color(tokens.colors.muted_foreground)
-                        .child(t(translator, "accountPlanLabel")),
-                )
-                .child(
-                    div()
-                        .min_w_0()
-                        .truncate()
-                        .text_size(tokens.typography.sm.size)
-                        .line_height(tokens.typography.sm.line_height)
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_color(tokens.colors.foreground)
-                        .child(plan_name),
-                )
-                .when_some(badge, |this, badge| this.child(badge))
-                .when_some(subscription_until, |this, text| {
-                    this.child(
-                        div()
-                            .min_w_0()
-                            .truncate()
-                            .text_size(tokens.typography.xs.size)
-                            .line_height(tokens.typography.xs.line_height)
-                            .text_color(tokens.colors.muted_foreground)
-                            .child(text),
-                    )
-                }),
+                        .child(t(translator, "accountPlanUpgradeHint")),
+                ),
         )
         .child(
             h_flex()
