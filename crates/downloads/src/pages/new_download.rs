@@ -1431,6 +1431,8 @@ impl NewDownloadView {
             return;
         }
         let page_url = url.clone();
+        // 抓取来源页 URL：内层后台任务会 move 走 page_url，这里留一份，提交前回填 Referer 用。
+        let referrer_page = page_url.clone();
         let translator = self.translator.clone();
         self.grabbing = true;
         cx.notify();
@@ -1489,6 +1491,16 @@ impl NewDownloadView {
                     Some(direct) => {
                         this.urls.update(cx, |state, cx| state.set_value(direct, window, cx));
                         this.refresh_entries(window, cx);
+                        // 视频直链（B 站 m4s 等）受 CDN 防盗链保护：任务不带页面 Referer
+                        // 时 HEAD/ranged/plain 探测全 403。把来源页 URL 回填进 Referer
+                        // 框再提交，与服务器 gateway grab_video（"referrer": page_url）对齐。
+                        if !referrer_page.is_empty() {
+                            this.referrer.update(cx, |input, cx| {
+                                input.set_value(referrer_page.clone(), window, cx)
+                            });
+                            this.referrer_filled = Some(referrer_page.clone());
+                            this.referrer_hint = referrer_page;
+                        }
                         this.submit(false, None, window, cx);
                         window.push_notification(toast::success(notice), cx);
                     }
