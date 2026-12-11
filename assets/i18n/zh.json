@@ -851,6 +851,7 @@
   "cloudSyncAppliedToast": "已同步来自 {deviceName} 的 {count} 项设置",
   "cloudSyncFailedToast": "配置同步失败：{reason}",
   "cloudSyncErrorOnlineLimit": "同时在线设备数已达套餐上限，空出名额后本机将自动连接",
+  "cloudSyncErrorPlanRequired": "云同步需要升级订阅套餐（Pro）",
   "cloudSyncErrorDeviceUntrusted": "当前设备未通过信任校验，请重新登录后再试",
   "cloudSyncErrorNetwork": "网络连接异常，请检查网络后重试",
   "settingsTabGeneral": "常规",

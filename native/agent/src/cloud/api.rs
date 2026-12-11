@@ -152,7 +152,8 @@ impl CloudApi {
     }
 
     pub async fn ping_presence(&self) -> Result<Value, CloudError> {
-        self.authed(Method::POST, "/api/v1/tasks/presence", None::<&Value>)
+        // 空 body（无 Content-Type）会被服务端 Json 提取器拒成 415；补发 {} 走正常 JSON 通道。
+        self.authed(Method::POST, "/api/v1/tasks/presence", Some(&serde_json::json!({})))
             .await
     }
 

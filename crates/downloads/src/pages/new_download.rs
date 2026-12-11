@@ -93,21 +93,28 @@ use gpui_component::{
 /// 找不到返回 PATH 中的 `yt-dlp`（让 Command 报「程序找不到」而不是静默失败）。
 fn resolve_ytdlp() -> std::path::PathBuf {
     if let Some(data_dir) = std::env::var_os("FLUXDOWN_DATA_DIR").map(std::path::PathBuf::from) {
-        let managed = data_dir.join("bin").join(if cfg!(windows) { "yt-dlp.exe" } else { "yt-dlp" });
+        let managed = data_dir.join("bin").join(if cfg!(windows) {
+            "yt-dlp.exe"
+        } else {
+            "yt-dlp"
+        });
         if managed.is_file() {
             return managed;
         }
     }
-    let exe = if cfg!(windows) { "yt-dlp.exe" } else { "yt-dlp" };
+    let exe = if cfg!(windows) {
+        "yt-dlp.exe"
+    } else {
+        "yt-dlp"
+    };
     let probe = if cfg!(windows) {
         std::process::Command::new("where").arg(exe).output()
     } else {
         std::process::Command::new("which").arg(exe).output()
     };
-    if probe.as_ref().map(|o| o.status.success()).unwrap_or(false) {
-        let stdout = probe.expect("probe succeeded").stdout;
-        let path = String::from_utf8_lossy(&stdout);
-        let path = path.lines().next().unwrap_or("").trim();
+    if let Some(output) = probe.as_ref().ok().filter(|o| o.status.success()) {
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let path = stdout.lines().next().unwrap_or("").trim();
         if !path.is_empty() {
             return std::path::PathBuf::from(path);
         }
@@ -1423,9 +1430,7 @@ impl NewDownloadView {
         let url = self.grab_url.read(cx).value().trim().to_owned();
         if url.is_empty() {
             window.push_notification(
-                toast::warning(
-                    self.translator.read(cx).text("videoGrabNeedUrl").to_owned(),
-                ),
+                toast::warning(self.translator.read(cx).text("videoGrabNeedUrl").to_owned()),
                 cx,
             );
             return;
@@ -1442,14 +1447,16 @@ impl NewDownloadView {
                 .background_executor()
                 .spawn(async move {
                     let ytdlp = resolve_ytdlp();
-                    let output = std::process::Command::new(&ytdlp).args([
-                        "--dump-json",
-                        "--no-playlist",
-                        "--no-warnings",
-                        "--format",
-                        "best/bestvideo*+bestaudio",
-                        &page_url,
-                    ]).output();
+                    let output = std::process::Command::new(&ytdlp)
+                        .args([
+                            "--dump-json",
+                            "--no-playlist",
+                            "--no-warnings",
+                            "--format",
+                            "best/bestvideo*+bestaudio",
+                            &page_url,
+                        ])
+                        .output();
                     match output {
                         Ok(o) if o.status.success() => {
                             let text = String::from_utf8_lossy(&o.stdout);
@@ -1467,7 +1474,7 @@ impl NewDownloadView {
                                         .and_then(|f| f.last())
                                         .and_then(|f| f.get("url"))
                                         .and_then(serde_json::Value::as_str)
-                        })
+                                })
                                 .map(|u| u.to_owned());
                             let title = info
                                 .get("title")
@@ -1485,11 +1492,13 @@ impl NewDownloadView {
                 })
                 .await;
             let _ = translator; // translator 在 UI 线程取文案（回填时现读）
-            let _ = this.update_in(cx, |this, window, cx| {
+            // update_in 仅更新 UI 状态：窗口已关时返回 Err，抓取结果不受影响，显式丢弃
+            drop(this.update_in(cx, |this, window, cx| {
                 this.grabbing = false;
                 match direct {
                     Some(direct) => {
-                        this.urls.update(cx, |state, cx| state.set_value(direct, window, cx));
+                        this.urls
+                            .update(cx, |state, cx| state.set_value(direct, window, cx));
                         this.refresh_entries(window, cx);
                         // 视频直链（B 站 m4s 等）受 CDN 防盗链保护：任务不带页面 Referer
                         // 时 HEAD/ranged/plain 探测全 403。把来源页 URL 回填进 Referer
@@ -1505,13 +1514,10 @@ impl NewDownloadView {
                         window.push_notification(toast::success(notice), cx);
                     }
                     None => {
-                        window.push_notification(
-                            toast::error(notice.clone()),
-                            cx,
-                        );
+                        window.push_notification(toast::error(notice.clone()), cx);
                     }
                 }
-            });
+            }));
         })
         .detach();
     }
@@ -2135,18 +2141,17 @@ impl NewDownloadView {
     fn render_video_grab(&self, cx: &mut Context<Self>) -> Div {
         let theme = active_theme(cx);
         let tokens = theme.tokens().clone();
-        let grab_label = self
-            .translator
-            .read(cx)
-            .text("videoGrabButton")
-            .to_owned();
+        let grab_label = self.translator.read(cx).text("videoGrabButton").to_owned();
         v_flex()
             .gap(tokens.spacing.xs)
             .child(
                 h_flex()
                     .items_center()
                     .gap(tokens.spacing.xs)
-                    .child(field_label(self.translator.read(cx).text("videoGrabTitle").to_owned(), cx))
+                    .child(field_label(
+                        self.translator.read(cx).text("videoGrabTitle").to_owned(),
+                        cx,
+                    ))
                     .child(
                         div()
                             .text_size(tokens.typography.xs.size)
@@ -2158,11 +2163,7 @@ impl NewDownloadView {
             .child(
                 h_flex()
                     .gap(tokens.spacing.sm)
-                    .child(
-                        Input::new(&self.grab_url.clone())
-                            .control(cx)
-                            .flex_1(),
-                    )
+                    .child(Input::new(&self.grab_url.clone()).control(cx).flex_1())
                     .child(
                         Button::new("new-download-video-grab")
                             .primary()
@@ -2170,8 +2171,8 @@ impl NewDownloadView {
                             .control(cx)
                             .disabled(self.grabbing)
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
-                            this.grab_video(window, cx);
-                        })),
+                                this.grab_video(window, cx);
+                            })),
                     ),
             )
     }

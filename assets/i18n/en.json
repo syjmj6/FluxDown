@@ -851,6 +851,7 @@
   "cloudSyncAppliedToast": "Synced {count} setting(s) from {deviceName}",
   "cloudSyncFailedToast": "Config sync failed: {reason}",
   "cloudSyncErrorOnlineLimit": "Online device limit reached for your plan. This device will connect automatically once a slot frees up.",
+  "cloudSyncErrorPlanRequired": "Cloud sync requires a Pro subscription. Please upgrade your plan.",
   "cloudSyncErrorDeviceUntrusted": "This device is not trusted for sync. Please sign in again.",
   "cloudSyncErrorNetwork": "Network error. Please check your connection and try again.",
   "settingsTabGeneral": "General",

@@ -1576,6 +1576,7 @@ impl CloudError {
             Some("registration_incomplete") => Some(ErrorReason::RegistrationIncomplete),
             Some("mail_not_configured") => Some(ErrorReason::MailNotConfigured),
             Some("device_limit") => Some(ErrorReason::DeviceLimit),
+            Some("sync_plan_required") => Some(ErrorReason::SyncPlanRequired),
             Some("online_device_limit") => Some(ErrorReason::OnlineDeviceLimit),
             Some("sync_device_untrusted") => Some(ErrorReason::DeviceUntrusted),
             Some("unauthorized") => Some(ErrorReason::SessionExpired),

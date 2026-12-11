@@ -873,10 +873,7 @@ mod tests {
         let rules = rules();
         let scope = |dir: &str| rules.classify(Path::new(dir));
         assert_eq!(scope("/home/zero/.local/share/Cascade"), DirScope::Owned);
-        assert_eq!(
-            scope("/home/zero/.local/share/Cascade/bt"),
-            DirScope::Owned
-        );
+        assert_eq!(scope("/home/zero/.local/share/Cascade/bt"), DirScope::Owned);
         assert_eq!(scope("/home/zero/Downloads"), DirScope::Home);
         assert_eq!(scope("/srv/downloads"), DirScope::Shared);
         assert_eq!(scope("/run/media/zero/usb/dl"), DirScope::Shared);

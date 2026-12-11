@@ -80,7 +80,7 @@ fn startup_section(ctx: &SectionContext, cx: &mut App) -> SettingsSection {
             ctx.item(
                 "closeToTray",
                 Some(tray_desc(&shell, "closeToTrayDesc")),
-                ctx.pref_switch("close_to_tray", true),
+                ctx.pref_switch("close_to_tray", false),
             )
             .disabled(!shell.tray_available),
         )

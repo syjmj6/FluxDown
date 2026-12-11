@@ -88,6 +88,8 @@ pub enum ErrorReason {
     MailNotConfigured,
     /// FluxCloud：账号设备数已达套餐上限。
     DeviceLimit,
+    /// FluxCloud：云同步需要升级订阅套餐（免费账号同步被拦）。
+    SyncPlanRequired,
     /// FluxCloud：账号同时在线设备数已达套餐上限（本设备保持登录，可在线列表中手动下线其他设备）。
     OnlineDeviceLimit,
     /// FluxCloud：本设备不在账号的受信任设备中（已被移除 / 被替换）。

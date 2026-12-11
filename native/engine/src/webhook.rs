@@ -1700,10 +1700,7 @@ impl Inner {
                 "Content-Type".to_string(),
                 preset.content_type().to_string(),
             ),
-            (
-                "X-Cascade-Event".to_string(),
-                event.kind.wire().to_string(),
-            ),
+            ("X-Cascade-Event".to_string(), event.kind.wire().to_string()),
             ("X-Cascade-Delivery".to_string(), delivery_id.clone()),
         ];
         if !spec.sign_secret.is_empty() {

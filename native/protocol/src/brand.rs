@@ -6,10 +6,10 @@
 //! 当前状态：Sprint 1 占位（品牌候选待 BOSS 拍板后替换）。
 
 /// 品牌候选（Sprint 1 产出，待拍板）
-/// - **Cascade**：瀑布/流意象，下载=数据倾泻，云同步=跨设备级联；7 字母，国际化干净
-/// - **FetchNest**：fetch（下载）+ nest（巢/云home），温暖安全感
-/// - **DropCore**：drop（下载）+ core（引擎/核心），技术感强
-
+///   - **Cascade**：瀑布/流意象，下载=数据倾泻，云同步=跨设备级联；7 字母，国际化干净
+///   - **FetchNest**：fetch（下载）+ nest（巢/云home），温暖安全感
+///   - **DropCore**：drop（下载）+ core（引擎/核心），技术感强
+///
 /// 当前占位品牌名（拍板前用，正式发布前必须替换）
 pub const BRAND_NAME: &str = "Cascade";
 

@@ -1,6 +1,6 @@
 //! agent 系统外壳：托盘可用性、关闭全部 UI 后的驻留策略、按需拉起桌面程序。
 //!
-//! 驻留语义（`close_to_tray` 偏好，默认开启）：
+//! 驻留语义（`close_to_tray` 偏好，默认关闭）：
 //! - 托盘可用且开启：关闭全部 UI 只退出界面，agent + daemon 继续运行，托盘常驻；
 //! - 托盘不可用或关闭：后台随界面一起退出（界面显式调用 `system.shutdown`；界面异常退出时
 //!   由这里的闲置检测兜底）；
@@ -161,7 +161,7 @@ pub fn shell_status(
     availability: TrayAvailability,
     preferences: &AgentPreferencesDto,
 ) -> ShellStatusDto {
-    let close_to_tray = preference_bool(preferences, CLOSE_TO_TRAY_KEY, true);
+    let close_to_tray = preference_bool(preferences, CLOSE_TO_TRAY_KEY, false);
     match availability {
         TrayAvailability::Available => ShellStatusDto {
             tray_available: true,

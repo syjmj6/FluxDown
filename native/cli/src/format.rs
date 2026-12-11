@@ -137,9 +137,7 @@ pub fn parse_size(s: &str) -> Result<i64, String> {
     if digits.is_empty() || digits == "." {
         return Err(format!("invalid size: {s}"));
     }
-    let value: f64 = digits
-        .parse()
-        .map_err(|_| format!("invalid size: {s}"))?;
+    let value: f64 = digits.parse().map_err(|_| format!("invalid size: {s}"))?;
     if !value.is_finite() || value < 0.0 {
         return Err(format!("invalid size: {s}"));
     }

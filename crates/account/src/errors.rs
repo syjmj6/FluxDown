@@ -80,6 +80,7 @@ pub(crate) fn reason_key(reason: ErrorReason, context: ErrorContext) -> Option<&
         ErrorReason::MailNotConfigured => "errReasonMailNotConfigured",
         ErrorReason::DeviceLimit => "accountErrorDeviceLimit",
         ErrorReason::OnlineDeviceLimit => "cloudSyncErrorOnlineLimit",
+        ErrorReason::SyncPlanRequired => "cloudSyncErrorPlanRequired",
         ErrorReason::StorageUnavailable => "accountAvatarUnavailable",
         ErrorReason::DeviceUntrusted => {
             if context == ErrorContext::Sync {

@@ -85,7 +85,10 @@ pub async fn run_grab(args: GrabArgs, json: bool, data_dir: &Path) -> Result<(),
                 .and_then(|v| v.as_str())
         })
         .ok_or_else(|| ClientError::new("no direct URL in yt-dlp output", ExitCode::Unknown))?;
-    let title = info.get("title").and_then(|v| v.as_str()).unwrap_or("video");
+    let title = info
+        .get("title")
+        .and_then(|v| v.as_str())
+        .unwrap_or("video");
 
     if json {
         println!(

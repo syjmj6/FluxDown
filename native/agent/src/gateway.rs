@@ -376,9 +376,7 @@ impl GatewayService {
             method::AGENT_AUTH_REGISTER => {
                 cloud_value(self.auth.register(&params_or_empty(request.params)).await)
             }
-            method::AGENT_AUTH_CAPTCHA => {
-                cloud_value(self.auth.captcha().await)
-            }
+            method::AGENT_AUTH_CAPTCHA => cloud_value(self.auth.captcha().await),
             method::AGENT_AUTH_REGISTER_VERIFY => cloud_value(
                 self.auth
                     .register_verify(&params_or_empty(request.params))
@@ -2422,42 +2420,47 @@ async fn grab_video(
 ) -> Response {
     use fluxdown_protocol::method;
     let Some(page_url) = body.get("url").and_then(serde_json::Value::as_str) else {
-        return (StatusCode::BAD_REQUEST, axum::Json(serde_json::json!({"error": "url required"}))).into_response();
+        return (
+            StatusCode::BAD_REQUEST,
+            axum::Json(serde_json::json!({"error": "url required"})),
+        )
+            .into_response();
     };
     // 1) 解析 yt-dlp（托管路径 → 系统 PATH；Windows .bat 包装器经 cmd /C）
     let data_dir = state.service.store.data_dir();
-    let bin_name = if cfg!(windows) { "yt-dlp.exe" } else { "yt-dlp" };
+    let bin_name = if cfg!(windows) {
+        "yt-dlp.exe"
+    } else {
+        "yt-dlp"
+    };
     let mut managed = data_dir.join("bin").join(bin_name);
     if !managed.is_file() {
-            let bat = managed.with_extension("bat");
-            if bat.is_file() {
-                managed = bat;
-            } else {
-                managed = match std::process::Command::new("where")
-                    .arg(bin_name)
-                    .output()
-                {
-                    Ok(o) if o.status.success() => {
-                        let path = String::from_utf8_lossy(&o.stdout);
-                        let path = path.lines().next().unwrap_or("").trim();
-                        if path.is_empty() {
-                            return (
+        let bat = managed.with_extension("bat");
+        if bat.is_file() {
+            managed = bat;
+        } else {
+            managed = match std::process::Command::new("where").arg(bin_name).output() {
+                Ok(o) if o.status.success() => {
+                    let path = String::from_utf8_lossy(&o.stdout);
+                    let path = path.lines().next().unwrap_or("").trim();
+                    if path.is_empty() {
+                        return (
                                 StatusCode::SERVICE_UNAVAILABLE,
                                 axum::Json(serde_json::json!({"error": "yt-dlp not found: install it (app settings managed install) or put yt-dlp on PATH"})),
                             )
                                 .into_response();
-                        }
-                        std::path::PathBuf::from(path)
                     }
-                    _ => {
-                        return (
+                    std::path::PathBuf::from(path)
+                }
+                _ => {
+                    return (
                             StatusCode::SERVICE_UNAVAILABLE,
                             axum::Json(serde_json::json!({"error": "yt-dlp not found: install it (app settings managed install) or put yt-dlp on PATH"})),
                         )
                             .into_response();
-                    }
-                };
-            }
+                }
+            };
+        }
     }
     // 2) yt-dlp --dump-json 解析页面
     let mut cmd = if managed.extension().is_some_and(|e| e == "bat") {
@@ -2468,8 +2471,11 @@ async fn grab_video(
         tokio::process::Command::new(&managed)
     };
     cmd.args([
-        "--dump-json", "--no-playlist", "--no-warnings",
-        "--format", "best/bestvideo*+bestaudio",
+        "--dump-json",
+        "--no-playlist",
+        "--no-warnings",
+        "--format",
+        "best/bestvideo*+bestaudio",
         page_url,
     ]);
     let output = match cmd.output().await {
@@ -2479,7 +2485,7 @@ async fn grab_video(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 axum::Json(serde_json::json!({"error": format!("failed to run yt-dlp: {e}")})),
             )
-                .into_response()
+                .into_response();
         }
     };
     if !output.status.success() {
@@ -2507,16 +2513,19 @@ async fn grab_video(
                 .and_then(|f| f.get("url"))
                 .and_then(serde_json::Value::as_str)
         }) {
-            Some(u) => u,
-            None => {
-                return (
-                    StatusCode::BAD_REQUEST,
-                    axum::Json(serde_json::json!({"error": "no direct URL in yt-dlp output"})),
-                )
-                    .into_response()
-            }
-        };
-    let title = info.get("title").and_then(serde_json::Value::as_str).unwrap_or("video");
+        Some(u) => u,
+        None => {
+            return (
+                StatusCode::BAD_REQUEST,
+                axum::Json(serde_json::json!({"error": "no direct URL in yt-dlp output"})),
+            )
+                .into_response();
+        }
+    };
+    let title = info
+        .get("title")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("video");
     // 3) daemon 建任务（Referer = 原页面 URL，站点 CDN 校验）
     match state
         .service

@@ -237,7 +237,8 @@ impl AgentClient {
 
     /// 界面完全退出时强杀本进程拉起的 agent（同步；未拉起过 / 已自行退出时无副作用）。
     pub fn kill_spawned_agent(&self) {
-        let _ = self.bootstrap.kill_spawned();
+        // 强杀失败无补救动作（agent 已自行退出时本就无副作用）
+        self.bootstrap.kill_spawned();
     }
 
     pub fn call<P, R>(&self, method_name: &str, params: Option<P>) -> AgentFuture<R>

@@ -5,8 +5,8 @@
 pub mod agent;
 pub mod app_icon;
 pub mod aria2_options;
-pub mod brand;
 pub mod assistant;
+pub mod brand;
 pub mod browser_extension;
 pub mod capture_link;
 pub mod cloud_notify;
@@ -88,6 +88,10 @@ pub use agent::{
     SyncPendingKind, SyncPrefer, SyncScopeDto, SyncScopeGroupDto, SyncScopeItemDto,
     SyncScopeItemKind, SyncScopeItemState, SyncStatusDto, TrayUnavailableReason, UpdateCheckParams,
     UpdateFailure, UpdateInstallKind, UpdateManualReason, UpdatePhase, UpdateStatusDto,
+};
+pub use brand::{
+    APP_VERSION as BRAND_APP_VERSION, BRAND_APP_NAME, BRAND_COMPANY, BRAND_DATA_DIR, BRAND_DISPLAY,
+    BRAND_LINK_APP, BRAND_NAME, BRAND_NOTIFY_GROUP, BRAND_PRODUCT, BRAND_USER_AGENT,
 };
 pub use cloud_notify::{
     CLOUD_NOTIFY_EMAIL_MAX_ADDRESSES, CLOUD_NOTIFY_RECENT_DELIVERIES,
@@ -206,7 +210,6 @@ pub use plugin_view::{
     ViewPropFormat, ViewPropSpec, ViewPropType, ViewSchema, apply_view_ops, diff_view,
     normalize_view, plugin_route_id, view_schema,
 };
-pub use brand::{APP_VERSION as BRAND_APP_VERSION, BRAND_APP_NAME, BRAND_COMPANY, BRAND_DATA_DIR, BRAND_DISPLAY, BRAND_LINK_APP, BRAND_NAME, BRAND_NOTIFY_GROUP, BRAND_PRODUCT, BRAND_USER_AGENT};
 pub use rpc::{
     APP_VERSION, CLOSE_REASON_SERVICE_QUIT, CLOSE_REASON_SERVICE_RESTART, CancelRequestParams,
     ClientHello, JSONRPC_VERSION, MAX_INBOUND_RPC_MESSAGE_BYTES, MIN_PROTOCOL_VERSION,

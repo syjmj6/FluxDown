@@ -167,23 +167,25 @@ impl ServiceBootstrap {
     }
 
     /// 本进程是否拉起过 agent：界面启动时据此区分「冷启动服务」与「打开已驻留的应用」。
-    #[must_use]
     /// 强杀拉起的 agent 子进程（退出兜底，agent 未自行退出时）
     pub fn kill_spawned(&self) {
         use std::sync::atomic::Ordering;
         let pid = self.child_pid.load(Ordering::Acquire);
-        if pid == 0 { return; }
+        if pid == 0 {
+            return;
+        }
         #[cfg(windows)]
         {
-            let _ = std::process::Command::new("taskkill")
+            // taskkill / kill 失败无补救动作（子进程已退出时本就无副作用），显式丢弃结果
+            drop(std::process::Command::new("taskkill")
                 .args(["/F", "/T", "/PID", &pid.to_string()])
-                .output();
+                .output());
         }
         #[cfg(unix)]
         {
-            let _ = std::process::Command::new("kill")
+            drop(std::process::Command::new("kill")
                 .args(["-9", &pid.to_string()])
-                .output();
+                .output());
         }
         self.child_pid.store(0, Ordering::Release);
     }
