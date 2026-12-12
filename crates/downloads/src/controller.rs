@@ -8,6 +8,7 @@ use std::{
 
 use fluxdown_protocol::{
     AgentEvent, AgentSnapshot, CloudDevice, DaemonEvent, DaemonRuntimeStatsDto, DaemonSnapshot,
+    MAX_TASK_SEGMENTS,
     GroupDto, LinkDeviceInfo, LinkDispatchParams, QueueDto, RemoteCommandManyParams,
     RemoteCommandParams, RemoteDispatchParams, RemoteTaskDto, ServiceEvent, TaskActivityPage,
     TaskActivityQuery, TaskDto, TaskRuntimeDto, WsServerMsg,
@@ -18,6 +19,7 @@ use crate::model::{
     devices::{DeviceEntry, local_device_id, other_devices},
     file_conflict::FileConflictSet,
     group_tree::{GroupAggregate, GroupMeta},
+    new_download::effective_thread_limit,
 };
 
 /// 本机偏好：新建下载对话框上次使用的保存目录（设备本地，不进云同步）。
@@ -515,6 +517,8 @@ pub struct DownloadsController {
     categories: Rc<CategoryIndex>,
     /// 本机在云账号里的设备 id（会话优先，名册 `is_current` 兜底；未登录为 `None`）。
     session_device: Option<String>,
+    /// 当前生效的线程上限（服务端 maxThreads 下发，缺失回落引擎上限）。
+    thread_limit: i32,
     /// 待确认的「文件已存在」请求；任务行角标由它派生，随快照 / 选择事件增量维护。
     conflicts: FileConflictSet,
     stale: bool,
@@ -546,6 +550,7 @@ impl DownloadsController {
             preferences: BTreeMap::new(),
             categories: Rc::new(CategoryIndex::from_preference(None)),
             session_device: None,
+            thread_limit: MAX_TASK_SEGMENTS,
             conflicts: FileConflictSet::default(),
             stale: true,
         }
@@ -561,6 +566,11 @@ impl DownloadsController {
             snapshot.cloud_connection.state == fluxdown_protocol::CloudConnectionState::Connected;
         self.agent_stale = false;
         self.linked_devices.clone_from(&snapshot.linked_devices);
+        self.thread_limit = snapshot
+            .session
+            .as_ref()
+            .map(|session| effective_thread_limit(Some(&session.entitlements)))
+            .unwrap_or(MAX_TASK_SEGMENTS);
         self.session_device = snapshot
             .session
             .as_ref()
@@ -573,6 +583,12 @@ impl DownloadsController {
         }
         self.rebuild_all();
         self.rebuild_remote();
+    }
+
+    /// 当前生效的线程上限（服务端 maxThreads 下发，未登录回落引擎上限）。
+    #[must_use]
+    pub fn thread_limit(&self) -> i32 {
+        self.thread_limit
     }
 
     /// 应用事件；返回 `true` 表示任务行 / 队列 / 组等表格可见数据有变化。

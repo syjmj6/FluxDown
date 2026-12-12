@@ -278,7 +278,7 @@ impl PropertiesForm {
         let segments = value(Field::Segments).trim().parse::<i32>().ok();
         if capabilities.segments
             && segments
-                .is_none_or(|value| !(0..=fluxdown_protocol::MAX_TASK_SEGMENTS).contains(&value))
+                .is_none_or(|value| !(0..=self.target.thread_limit).contains(&value))
         {
             self.error = Some(
                 self.target

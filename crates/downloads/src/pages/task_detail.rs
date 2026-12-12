@@ -958,6 +958,12 @@ impl TaskDetailView {
                         controller.preference(fluxdown_protocol::user_agent_presets::PREF_KEY),
                     )
                 }),
+            thread_limit: self
+                .controller
+                .as_ref()
+                .map_or(fluxdown_protocol::MAX_TASK_SEGMENTS, |controller| {
+                    controller.thread_limit()
+                }),
         }
     }
 

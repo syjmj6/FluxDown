@@ -9,11 +9,11 @@ mod history;
 mod pending;
 
 use fluxdown_protocol::{
-    ApplicationErrorCode, RpcErrorData, SyncBulkParams, SyncHistoryEntryDto, SyncLocalOnlyParams,
+    ApplicationErrorCode, ErrorReason, RpcErrorData, SyncBulkParams, SyncHistoryEntryDto, SyncLocalOnlyParams,
     SyncOutdatedDeviceDto, SyncPendingDto, SyncPrefer, SyncScopeDto, SyncStatusDto, method,
 };
 use fluxdown_ui_components::{
-    ButtonVariant, FluxIcon, IconControlExt as _, button, humanize_field,
+    ButtonVariant, FluxIcon, IconControlExt as _, button, card, humanize_field,
 };
 use fluxdown_ui_i18n::Translator;
 use fluxdown_ui_theme::{SemanticThemeTokens, active_theme};
@@ -28,6 +28,7 @@ use gpui_component::{Disableable as _, Icon, h_flex, v_flex};
 use crate::dialogs::sync as sync_dialogs;
 use crate::errors::{ErrorContext, error_text};
 use crate::host::AccountHost;
+use crate::open_plan_purchase;
 use crate::pages::cloud_features::{row_icon, row_text};
 use crate::sync_scope::{Badge, BadgeTone, fill_field_label_key, key_label, scope_summary};
 use crate::ui::{self, NoticeTone};
@@ -71,6 +72,8 @@ pub struct SyncScopeView {
     pending_open: bool,
     history_open: bool,
     error: Option<SharedString>,
+    /// 同步被 403（SyncPlanRequired）挡住：渲染「升级解锁」面板而非普通错误条。
+    plan_required: bool,
     /// 上次观察到的同步状态：变化时重拉范围树。
     last_status: SyncStatusDto,
     was_stale: bool,
@@ -112,6 +115,7 @@ impl SyncScopeView {
             pending_open: false,
             history_open: false,
             error: None,
+            plan_required: false,
             last_status,
             was_stale,
             load_gen: 0,
@@ -160,6 +164,7 @@ impl SyncScopeView {
 
     fn fail(&mut self, error: &RpcErrorData, cx: &mut Context<Self>) {
         self.error = Some(self.error_text(error, cx));
+        self.plan_required = matches!(error.reason, Some(ErrorReason::SyncPlanRequired));
         cx.notify();
     }
 
@@ -184,6 +189,9 @@ impl SyncScopeView {
             self.history_open = false;
             // 登出 / 关闭同步后旧错误不再相关，换账号重新登录时不能带着它。
             self.error = None;
+        self.plan_required = false;
+        self.plan_required = false;
+        self.plan_required = false;
             cx.notify();
             return;
         }
@@ -269,6 +277,9 @@ impl SyncScopeView {
         } else {
             // 重拉整体成功：之前的失败（写操作或加载）已过时。
             self.error = None;
+        self.plan_required = false;
+        self.plan_required = false;
+        self.plan_required = false;
             cx.notify();
         }
     }
@@ -281,6 +292,9 @@ impl SyncScopeView {
         cx: &mut Context<Self>,
     ) {
         self.error = None;
+        self.plan_required = false;
+        self.plan_required = false;
+        self.plan_required = false;
         cx.notify();
         let future = self.execute(method, params, cx);
         cx.spawn(async move |this, cx| {
@@ -316,6 +330,9 @@ impl SyncScopeView {
     /// 覆盖 / 恢复：先 `dryRun` 取变更清单，交给确认对话框。
     fn begin_bulk(&mut self, kind: BulkKind, window: &mut Window, cx: &mut Context<Self>) {
         self.error = None;
+        self.plan_required = false;
+        self.plan_required = false;
+        self.plan_required = false;
         cx.notify();
         let params = serde_json::to_value(SyncBulkParams { dry_run: true }).unwrap_or_default();
         let future = self.execute(kind.method(), params, cx);
@@ -452,7 +469,63 @@ fn chevron(expanded: bool, cx: &App) -> Icon {
     .text_color(extended.colors.text_tertiary)
 }
 
+
+
+
+
 impl SyncScopeView {
+    /// 免费同步被 403（SyncPlanRequired）挡住时的「升级解锁」面板：
+    /// 三件套 + 定价（激活日期制，一次性激活、到期再买，不自动续费）+ 订阅按钮。
+    fn upgrade_panel(&self, translator: &Translator, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        let tokens = active_theme(cx).tokens();
+        let upgrade = button(
+            "sync-upgrade",
+            t(translator, "upgradePanelButton"),
+            ButtonVariant::Primary,
+            cx,
+        )
+        .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+            open_plan_purchase(&this.host, window, cx);
+        }));
+        card(cx)
+            .w_full()
+            .p(tokens.spacing.lg)
+            .flex()
+            .flex_col()
+            .gap(tokens.spacing.md)
+            .child(
+                div()
+                    .text_size(tokens.typography.md.size)
+                    .line_height(tokens.typography.md.line_height)
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(tokens.colors.foreground)
+                    .child(t(translator, "upgradePanelTitle")),
+            )
+            .child(
+                div()
+                    .text_size(tokens.typography.sm.size)
+                    .line_height(tokens.typography.sm.line_height)
+                    .text_color(tokens.colors.muted_foreground)
+                    .child(t(translator, "upgradePanelBody")),
+            )
+            .child(
+                h_flex()
+                    .gap(tokens.spacing.md)
+                    .child(
+                        div()
+                            .text_size(tokens.typography.sm.size)
+                            .text_color(tokens.colors.foreground)
+                            .child(t(translator, "upgradePanelMonth")),
+                    )
+                    .child(
+                        div()
+                            .text_size(tokens.typography.sm.size)
+                            .text_color(tokens.colors.foreground)
+                            .child(t(translator, "upgradePanelYear")),
+                    ),
+            )
+            .child(upgrade)
+    }
     fn more_menu(
         &self,
         translator: &Translator,
@@ -582,7 +655,7 @@ fn outdated_devices_text(devices: &[SyncOutdatedDeviceDto], unknown: &str) -> St
 }
 
 impl Render for SyncScopeView {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let translator = self.host.read(cx).translator().read(cx).clone();
         let tokens = active_theme(cx).tokens().clone();
         let (disabled, pending_count, notices) = {
@@ -631,7 +704,11 @@ impl Render for SyncScopeView {
             .py(tokens.spacing.sm)
             .children(notices)
             .when_some(self.error.clone(), |column, error| {
-                column.child(ui::notice(NoticeTone::Danger, error, cx))
+                column.child(if self.plan_required {
+                    self.upgrade_panel(&translator, window, cx)
+                } else {
+                    ui::notice(NoticeTone::Danger, error, cx)
+                })
             })
             .child(summary)
             .when_some(pending, |column, pending| column.child(pending))

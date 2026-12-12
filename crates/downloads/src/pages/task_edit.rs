@@ -5,7 +5,7 @@
 
 use std::{rc::Rc, sync::Arc};
 
-use fluxdown_protocol::{MAX_TASK_SEGMENTS, RpcErrorData};
+use fluxdown_protocol::RpcErrorData;
 use fluxdown_ui_components::toast;
 use fluxdown_ui_components::{
     ControlExt as _, DialogIntent, dialog_footer, dialog_title, field_error, field_hint, form,
@@ -35,13 +35,15 @@ use crate::{
 
 /// 线程数输入 → 线程数：必须是 `0..=MAX_TASK_SEGMENTS` 的整数（0 = 自动）；空串 / 非数字 /
 /// 负数 / 超限 → `None`。
-fn parse_task_segments(input: &str) -> Option<i32> {
+fn parse_task_segments(input: &str, limit: i32) -> Option<i32> {
     let value = i32::try_from(input.trim().parse::<i64>().ok()?).ok()?;
-    (0..=MAX_TASK_SEGMENTS).contains(&value).then_some(value)
+    (0..=limit).contains(&value).then_some(value)
 }
 
 /// 「修改线程数」对话框内容：输入框 + 风险提示 + 说明 + 校验错误。
 struct SegmentsForm {
+    /// 当前生效的线程上限（服务端下发）。
+    limit: i32,
     translator: Entity<Translator>,
     input: Entity<InputState>,
     error: Option<SharedString>,
@@ -59,6 +61,7 @@ impl SegmentsForm {
         translator: Entity<Translator>,
         window: &mut Window,
         cx: &mut Context<Self>,
+        limit: i32,
     ) -> Self {
         let input = cx.new(|cx| {
             InputState::new(window, cx)
@@ -72,6 +75,7 @@ impl SegmentsForm {
             }
         });
         Self {
+            limit,
             translator,
             input,
             error: None,
@@ -85,7 +89,7 @@ impl SegmentsForm {
 
     /// 解析当前输入；非法时在表单内显示错误并返回 `None`。
     fn parse(&mut self, cx: &mut Context<Self>) -> Option<i32> {
-        let parsed = parse_task_segments(&self.input.read(cx).value());
+        let parsed = parse_task_segments(&self.input.read(cx).value(), self.limit);
         if parsed.is_none() {
             self.error = Some(self.invalid.clone());
             cx.notify();
@@ -264,6 +268,8 @@ pub(crate) struct TaskEditTarget {
     pub(crate) translator: Entity<Translator>,
     pub(crate) categories: Vec<fluxdown_protocol::CustomCategoryDto>,
     pub(crate) user_agent_presets: Vec<fluxdown_protocol::user_agent_presets::UserAgentPreset>,
+    /// 当前生效的线程上限（服务端 maxThreads 下发）。
+    pub(crate) thread_limit: i32,
 }
 
 impl TaskEditTarget {
@@ -338,7 +344,9 @@ pub(crate) fn open_change_segments_dialog(
     let cancel_label = target.strings.cancel.clone();
     let translator = target.translator.clone();
     let strings = target.strings.clone();
-    let form_entity = cx.new(|cx| SegmentsForm::new(&strings, translator, window, cx));
+    let form_entity = cx.new(|cx| {
+        SegmentsForm::new(&strings, translator, window, cx, target.thread_limit)
+    });
     let dialog_form = form_entity.clone();
     let target = Rc::new(target);
     window.open_dialog(cx, move |dialog, _, cx| {
@@ -468,6 +476,7 @@ impl DownloadView {
                 self.controller
                     .preference(fluxdown_protocol::user_agent_presets::PREF_KEY),
             ),
+            thread_limit: self.controller.thread_limit(),
         })
     }
 
@@ -513,12 +522,12 @@ mod tests {
 
     #[test]
     fn segments_input_accepts_zero_to_max_and_rejects_the_rest() {
-        assert_eq!(parse_task_segments("0"), Some(0));
-        assert_eq!(parse_task_segments(" 16 "), Some(16));
-        assert_eq!(parse_task_segments("512"), Some(512));
+        assert_eq!(parse_task_segments("0", 512), Some(0));
+        assert_eq!(parse_task_segments(" 16 ", 512), Some(16));
+        assert_eq!(parse_task_segments("512", 512), Some(512));
         // 空串不等同于「自动」：必须显式输入，避免误清已设值。
         for input in ["", "  ", "abc", "-1", "513", "99999999999", "1.5"] {
-            assert_eq!(parse_task_segments(input), None, "{input:?}");
+            assert_eq!(parse_task_segments(input, 512), None, "{input:?}");
         }
     }
 

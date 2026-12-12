@@ -43,13 +43,18 @@ impl NewDownloadView {
     fn render_threads(&self, cx: &mut Context<Self>) -> Div {
         let spacing = active_theme(cx).tokens().spacing;
         let mut options = vec![(ThreadChoice::Auto, self.strings.threads_auto.clone(), false)];
-        options.extend(THREAD_PRESETS.iter().map(|value| {
-            (
-                ThreadChoice::Preset(*value),
-                self.threads_label(ThreadChoice::Preset(*value)),
-                false,
-            )
-        }));
+        options.extend(
+            THREAD_PRESETS
+                .iter()
+                .filter(|value| **value <= self.context.thread_limit)
+                .map(|value| {
+                    (
+                        ThreadChoice::Preset(*value),
+                        self.threads_label(ThreadChoice::Preset(*value)),
+                        false,
+                    )
+                }),
+        );
         options.push((
             ThreadChoice::Custom,
             self.strings.threads_custom.clone(),

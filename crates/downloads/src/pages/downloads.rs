@@ -597,6 +597,7 @@ impl DownloadView {
             selected_queue,
             selected_device,
             controller.other_devices(),
+            controller.thread_limit(),
         )
     }
 

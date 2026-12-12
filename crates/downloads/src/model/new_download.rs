@@ -586,8 +586,27 @@ pub(crate) fn ua_preset_value(key: &str) -> &'static str {
 
 /// 线程数下拉预设（`自动` 与 `自定义` 之间的固定档位）。
 pub(crate) const THREAD_PRESETS: &[i32] = &[4, 8, 16, 32, 64];
+/// 免费档软上限（服务端未下发 maxThreads 时的兜底值）。
+pub(crate) const FREE_THREAD_LIMIT: i32 = 8;
+/// 引擎硬上限（服务端下发值不得超过它）。
+pub(crate) const ENGINE_THREAD_LIMIT: i32 = MAX_TASK_SEGMENTS;
 /// 自定义线程数上限（= 引擎单任务连接上限）。
 pub(crate) const MAX_THREADS: i32 = MAX_TASK_SEGMENTS;
+
+/// 当前生效的线程上限：优先服务端下发的 `maxThreads`（免费 8 / 付费 512），
+/// 缺失或非法时回落到引擎硬上限。调用方应随会话快照刷新。
+pub(crate) fn effective_thread_limit(entitlements: Option<&fluxdown_protocol::Entitlements>) -> i32 {
+    let engine = MAX_THREADS;
+    let Some(entitlements) = entitlements else {
+        return engine;
+    };
+    let value = entitlements
+        .0
+        .get("maxThreads")
+        .and_then(serde_json::Value::as_i64)
+        .unwrap_or(engine as i64);
+    value.clamp(1, engine as i64) as i32
+}
 
 /// 线程数选择：自动 / 预设档位 / 自定义输入。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

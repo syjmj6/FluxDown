@@ -40,11 +40,12 @@ use crate::{
         devices::{DeviceEntry, DeviceKind, DispatchTarget, other_devices, resolve_target},
         dispatch::{RemoteDirCheck, check_remote_save_dir},
         new_download::{
-            BuiltRequests, DEFAULT_HASH_ALGORITHM, DraftOptions, MAX_THREADS, OfflineDraft,
+            BuiltRequests, DEFAULT_HASH_ALGORITHM, DraftOptions, OfflineDraft,
             ProxyChoice, SubfolderError, ThreadChoice, UA_PRESET_CUSTOM, UA_PRESET_DEFAULT,
             UrlEntry, append_entries, build_offline_items, build_requests, capture_entry,
             captured_referrer, check_subfolder, checksum_spec, compose_request, custom_segments,
-            detect_ua_preset, manual_proxy_url, parse_entries, parse_manual_input,
+            detect_ua_preset, effective_thread_limit, manual_proxy_url, parse_entries,
+            parse_manual_input,
             retain_literal_urls, suggested_subfolder, ua_preset_value,
         },
         save_dir_category::{
@@ -149,6 +150,8 @@ pub struct NewDownloadContext {
     pub queue_id: String,
     /// 线程数初值；0 = 自动。
     pub segments: i32,
+    /// 当前生效的线程上限（服务端下发 maxThreads，缺失回落引擎上限）。
+    pub thread_limit: i32,
     /// 队列清单（快照顺序）。
     pub queues: Vec<NewDownloadQueue>,
     /// 全局手动代理 URL；空 = 未配置（对应下拉项置灰）。
@@ -190,6 +193,7 @@ pub fn new_download_context_from_snapshot(snapshot: &AgentSnapshot) -> NewDownlo
             snapshot.cloud_connection.state == fluxdown_protocol::CloudConnectionState::Connected,
             true,
         ),
+        effective_thread_limit(snapshot.session.as_ref().map(|session| &session.entitlements)),
     )
 }
 
@@ -218,6 +222,7 @@ pub(crate) fn build_new_download_context(
     selected_queue: Option<&str>,
     selected_device: Option<&str>,
     targets: Vec<DeviceEntry>,
+    thread_limit: i32,
 ) -> NewDownloadContext {
     let config_str = |key: &str| config.get(key).map_or("", |value| value.trim());
     let remember = preferences
@@ -292,6 +297,7 @@ pub(crate) fn build_new_download_context(
         category_save_dir_history,
         queue_id: queue_id.to_owned(),
         segments,
+        thread_limit,
         queues: queues
             .iter()
             .map(|queue| NewDownloadQueue {
@@ -1338,8 +1344,10 @@ impl NewDownloadView {
     fn segments(&self, cx: &App) -> i32 {
         match self.threads {
             ThreadChoice::Auto => 0,
-            ThreadChoice::Preset(value) => value.min(MAX_THREADS),
-            ThreadChoice::Custom => custom_segments(&self.custom_threads.read(cx).value()),
+            ThreadChoice::Preset(value) => value.min(self.context.thread_limit),
+            ThreadChoice::Custom => {
+                custom_segments(&self.custom_threads.read(cx).value()).min(self.context.thread_limit)
+            }
         }
     }
 
@@ -1915,6 +1923,16 @@ impl NewDownloadView {
                 input.set_value(prefill, window, cx);
                 input.focus(window, cx);
             });
+        }
+        // 免费档限速感知点：自定义线程数超过当前上限时提示（值仍会被钳到上限）。
+        if choice == ThreadChoice::Custom {
+            let parsed = custom_segments(&self.custom_threads.read(cx).value());
+            if parsed > self.context.thread_limit {
+                window.push_notification(
+                    toast::warning(self.translator.read(cx).text("threadsFreeLimitHint").to_owned()),
+                    cx,
+                );
+            }
         }
         self.threads = choice;
         cx.notify();
@@ -2934,6 +2952,7 @@ mod context_tests {
             None,
             selected,
             targets,
+            fluxdown_protocol::MAX_TASK_SEGMENTS,
         )
         .target
     }
