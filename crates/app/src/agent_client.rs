@@ -235,10 +235,26 @@ impl AgentClient {
         self.bootstrap.stop();
     }
 
-    /// 界面完全退出时强杀本进程拉起的 agent（同步；未拉起过 / 已自行退出时无副作用）。
+    /// 界面完全退出时强杀本进程拉起的 agent（同步；托盘驻留退出保留 agent；未拉起过 /
+    /// 已自行退出时无副作用）。
     pub fn kill_spawned_agent(&self) {
         // 强杀失败无补救动作（agent 已自行退出时本就无副作用）
-        self.bootstrap.kill_spawned();
+        if self.bootstrap.should_kill_spawned() {
+            self.bootstrap.kill_spawned();
+        }
+    }
+
+    /// 进程退出收尾（run() 返回前调用）：非托盘驻留路径强杀本进程拉起的 agent
+    /// （托盘驻留保留；未拉起过 / 已自行退出时无副作用）。
+    pub fn kill_spawned_agent_on_exit(&self) {
+        if self.bootstrap.should_kill_spawned() {
+            self.bootstrap.kill_spawned();
+        }
+    }
+
+    /// 标记本次退出走托盘驻留（关窗后台继续）：退出收尾保留 agent 子进程。
+    pub fn set_resident(&self) {
+        self.bootstrap.set_resident();
     }
 
     pub fn call<P, R>(&self, method_name: &str, params: Option<P>) -> AgentFuture<R>

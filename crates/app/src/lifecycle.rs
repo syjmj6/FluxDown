@@ -93,6 +93,8 @@ pub fn quit_ui(cx: &mut App) {
         if !cx.default_global::<InFlight>().request_quit(open_windows) {
             return;
         }
+        // 本次退出走托盘驻留：标记后退出收尾保留 agent 子进程（其余退出路径强杀）。
+        Desktop::global_mut(cx).client.set_resident();
         let desktop = Desktop::global_mut(cx);
         if desktop.quitting {
             return;

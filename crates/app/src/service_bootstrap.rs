@@ -148,6 +148,8 @@ pub struct ServiceBootstrap {
     stopped: AtomicBool,
     /// 本进程曾拉起过 agent（即本次启动是 Cascade 服务的冷启动）。
     spawned: AtomicBool,
+    /// 本次退出走托盘驻留（关窗后台继续）：退出时保留 agent；其余退出路径强杀拉起的子进程。
+    resident: AtomicBool,
 }
 
 impl ServiceBootstrap {
@@ -158,6 +160,7 @@ impl ServiceBootstrap {
             child_pid: Arc::new(std::sync::atomic::AtomicU32::new(0)),
             stopped: AtomicBool::new(false),
             spawned: AtomicBool::new(false),
+            resident: AtomicBool::new(false),
         }
     }
 
@@ -166,7 +169,22 @@ impl ServiceBootstrap {
         self.stopped.store(true, Ordering::Release);
     }
 
-    /// 本进程是否拉起过 agent：界面启动时据此区分「冷启动服务」与「打开已驻留的应用」。
+    /// 标记本次退出走托盘驻留（关窗后台继续）：退出时保留 agent 子进程。
+    pub fn set_resident(&self) {
+        self.resident.store(true, Ordering::Release);
+    }
+
+    /// 本次退出是否走托盘驻留（保留 agent）。
+    pub fn resident(&self) -> bool {
+        self.resident.load(Ordering::Acquire)
+    }
+
+    /// 退出收尾是否应强杀本进程拉起的 agent：托盘驻留保留，其余退出路径（完全退出、
+    /// 会话未建立即关窗、异常收尾）一律强杀，避免 agent/daemon 成孤儿占端口。
+    pub fn should_kill_spawned(&self) -> bool {
+        !self.resident()
+    }
+
     /// 强杀拉起的 agent 子进程（退出兜底，agent 未自行退出时）
     pub fn kill_spawned(&self) {
         use std::sync::atomic::Ordering;

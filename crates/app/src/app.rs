@@ -230,6 +230,8 @@ pub(crate) fn run() -> Result<RunOutcome, AppError> {
             crate::windows::main::reveal(cx);
         }
     });
+    // 退出收尾用：agent_client 会被 move 进事件循环闭包，这里留一份克隆，run() 返回后强杀。
+    let agent_client_exit = agent_client.clone();
     application.run(move |cx| {
         // gpui-shell 组件目录的初始化内含 `gpui_component::init`，故整体替代它并先于主题初始化；
         // 失败只让插件界面不可用（组件仍已初始化）。
@@ -475,6 +477,10 @@ pub(crate) fn run() -> Result<RunOutcome, AppError> {
         // --capture 仍不创建主窗口；其空窗退出检查在异步回调里执行。
         crate::windows::new_download::install_captures(cx);
     });
+
+    // 退出收尾：非托盘驻留路径（完全退出 / 会话未建立即关窗 / 异常收尾）强杀本进程拉起的
+    // agent，避免 agent/daemon 成孤儿进程占用端口；托盘驻留路径保留 agent。
+    agent_client_exit.kill_spawned_agent_on_exit();
 
     Ok(RunOutcome::Completed)
 }
