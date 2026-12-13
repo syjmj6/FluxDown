@@ -522,7 +522,7 @@ impl NewDownloadView {
         let grab_url = cx.new(|cx| {
             InputState::new(window, cx).placeholder(strings.video_grab_placeholder.clone())
         });
-        let video_grab_blocked = context.video_grab_allowed;
+        let video_grab_blocked = !context.video_grab_allowed;
         let custom_threads = cx.new(|cx| {
             InputState::new(window, cx)
                 .default_value(custom_threads_text(context.segments))
