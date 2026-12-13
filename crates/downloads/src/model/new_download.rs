@@ -14,12 +14,9 @@ use super::aria2c::{RequestHints, join_continuations, parse_command};
 use super::series_title::series_title;
 use super::url_range::{UrlRangeExpansion, parse_decimal_bounds};
 
-/// 一条解析出的下载条目（aria2 风格：URL + 可选 `out=` / `checksum=` 选项行）。
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct UrlEntry {
-    pub(crate) url: String,
-    pub(crate) file_name: String,
-    pub(crate) checksum: String,
+/// v5.5: thread wall removed - free/paid share engine max threads (server maxThreads涓嬪彂 ignored, field kept for compat).
+pub(crate) fn effective_thread_limit(_entitlements: Option<&fluxdown_protocol::Entitlements>) -> i32 {
+    MAX_THREADS
 }
 
 impl UrlEntry {
