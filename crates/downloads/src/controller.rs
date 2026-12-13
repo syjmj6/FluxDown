@@ -20,6 +20,7 @@ use crate::model::{
     file_conflict::FileConflictSet,
     group_tree::{GroupAggregate, GroupMeta},
     new_download::effective_thread_limit,
+    new_download::video_grab_allowed,
 };
 
 /// 本机偏好：新建下载对话框上次使用的保存目录（设备本地，不进云同步）。
@@ -519,6 +520,7 @@ pub struct DownloadsController {
     session_device: Option<String>,
     /// 当前生效的线程上限（服务端 maxThreads 下发，缺失回落引擎上限）。
     thread_limit: i32,
+    video_grab_allowed: bool,
     /// 待确认的「文件已存在」请求；任务行角标由它派生，随快照 / 选择事件增量维护。
     conflicts: FileConflictSet,
     stale: bool,
@@ -551,6 +553,7 @@ impl DownloadsController {
             categories: Rc::new(CategoryIndex::from_preference(None)),
             session_device: None,
             thread_limit: MAX_TASK_SEGMENTS,
+            video_grab_allowed: false,
             conflicts: FileConflictSet::default(),
             stale: true,
         }
@@ -571,6 +574,11 @@ impl DownloadsController {
             .as_ref()
             .map(|session| effective_thread_limit(Some(&session.entitlements)))
             .unwrap_or(MAX_TASK_SEGMENTS);
+        self.video_grab_allowed = snapshot
+            .session
+            .as_ref()
+            .map(|session| video_grab_allowed(Some(&session.entitlements)))
+            .unwrap_or(false);
         self.session_device = snapshot
             .session
             .as_ref()
@@ -589,6 +597,10 @@ impl DownloadsController {
     #[must_use]
     pub fn thread_limit(&self) -> i32 {
         self.thread_limit
+    }
+
+    pub fn video_grab_allowed(&self) -> bool {
+        self.video_grab_allowed
     }
 
     /// 应用事件；返回 `true` 表示任务行 / 队列 / 组等表格可见数据有变化。

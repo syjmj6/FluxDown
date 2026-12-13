@@ -44,7 +44,8 @@ use crate::{
             ProxyChoice, SubfolderError, ThreadChoice, UA_PRESET_CUSTOM, UA_PRESET_DEFAULT,
             UrlEntry, append_entries, build_offline_items, build_requests, capture_entry,
             captured_referrer, check_subfolder, checksum_spec, compose_request, custom_segments,
-            detect_ua_preset, effective_thread_limit, manual_proxy_url, parse_entries,
+            detect_ua_preset, effective_thread_limit, video_grab_allowed, manual_proxy_url,
+            parse_entries,
             parse_manual_input,
             retain_literal_urls, suggested_subfolder, ua_preset_value,
         },
@@ -75,6 +76,7 @@ use fluxdown_ui_i18n::Translator;
 use fluxdown_ui_theme::{Pane, active_theme};
 use gpui::{
     Anchor, AnyElement, App, AppContext as _, Bounds, ClickEvent, Context, Div, Entity,
+    FontWeight,
     InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, ParentElement, Pixels,
     Render, SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, deferred, div,
     prelude::FluentBuilder as _, px,
@@ -152,6 +154,8 @@ pub struct NewDownloadContext {
     pub segments: i32,
     /// 当前生效的线程上限（服务端下发 maxThreads，缺失回落引擎上限）。
     pub thread_limit: i32,
+    /// 视频抓取权益（服务端下发 videoGrab，缺失 = 不可用）。
+    pub video_grab_allowed: bool,
     /// 队列清单（快照顺序）。
     pub queues: Vec<NewDownloadQueue>,
     /// 全局手动代理 URL；空 = 未配置（对应下拉项置灰）。
@@ -194,6 +198,7 @@ pub fn new_download_context_from_snapshot(snapshot: &AgentSnapshot) -> NewDownlo
             true,
         ),
         effective_thread_limit(snapshot.session.as_ref().map(|session| &session.entitlements)),
+        video_grab_allowed(snapshot.session.as_ref().map(|session| &session.entitlements)),
     )
 }
 
@@ -223,6 +228,7 @@ pub(crate) fn build_new_download_context(
     selected_device: Option<&str>,
     targets: Vec<DeviceEntry>,
     thread_limit: i32,
+    video_grab_allowed: bool,
 ) -> NewDownloadContext {
     let config_str = |key: &str| config.get(key).map_or("", |value| value.trim());
     let remember = preferences
@@ -298,6 +304,7 @@ pub(crate) fn build_new_download_context(
         queue_id: queue_id.to_owned(),
         segments,
         thread_limit,
+        video_grab_allowed,
         queues: queues
             .iter()
             .map(|queue| NewDownloadQueue {
@@ -334,6 +341,8 @@ fn custom_threads_text(segments: i32) -> String {
 
 /// 新建下载对话框的提交回调。
 pub type NewDownloadSubmit = Rc<dyn Fn(NewDownloadSubmission, &mut Window, &mut App)>;
+/// 视频抓取升级入口回调（宿主注入打开套餐购买对话框）。
+pub type NewDownloadUpgrade = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// 「下载到 → 云端离线下载」的提交回调：逐条链接（单条时带用户改过的文件名；http(s) 链接带取源
 /// 请求上下文与外部捕获事务），由宿主交给离线下载能力新建云端任务。
@@ -411,6 +420,10 @@ pub struct NewDownloadView {
     context: NewDownloadContext,
     port: Arc<dyn DownloadsPort>,
     on_submit: NewDownloadSubmit,
+    /// 视频抓取被权益挡住（免费账号）：卡片渲染锁定态 + 升级面板。
+    video_grab_blocked: bool,
+    /// 升级入口回调（宿主注入 open_plan_purchase；测试中为 None，面板不渲染）。
+    on_video_grab_upgrade: Option<NewDownloadUpgrade>,
     urls: Entity<TextareaState>,
     entries: Vec<UrlEntry>,
     ranges: UrlRangeExpansion,
@@ -509,6 +522,7 @@ impl NewDownloadView {
         let grab_url = cx.new(|cx| {
             InputState::new(window, cx).placeholder(strings.video_grab_placeholder.clone())
         });
+        let video_grab_blocked = context.video_grab_allowed;
         let custom_threads = cx.new(|cx| {
             InputState::new(window, cx)
                 .default_value(custom_threads_text(context.segments))
@@ -574,9 +588,11 @@ impl NewDownloadView {
             preview_gate: crate::model::preview::PreviewGate::default(),
             preview_request: None,
             manifest: None,
+            video_grab_blocked: video_grab_blocked,
             context,
             port,
             on_submit,
+            on_video_grab_upgrade: None,
             urls,
             entries: Vec::new(),
             ranges: UrlRangeExpansion::default(),
@@ -627,6 +643,13 @@ impl NewDownloadView {
     #[must_use]
     pub fn with_offline_submit(mut self, on_offline_submit: NewDownloadOfflineSubmit) -> Self {
         self.on_offline_submit = Some(on_offline_submit);
+        self
+    }
+
+    /// 注入视频抓取升级入口（宿主传入打开套餐购买对话框的回调）。
+    #[must_use]
+    pub fn with_video_grab_upgrade(mut self, on_upgrade: NewDownloadUpgrade) -> Self {
+        self.on_video_grab_upgrade = Some(on_upgrade);
         self
     }
 
@@ -1432,7 +1455,11 @@ impl NewDownloadView {
     /// 视频站抓取：yt-dlp 解析页面 → 直链写入链接框 → 立即提交（任务进下载队列）。
     /// v1：YouTube / Bilibili 等 yt-dlp 支持站点；单视频，不做批量/播放列表。
     fn grab_video(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.grabbing {
+
+        // 视频抓取为 Pro 权益：免费账号阻断并展示升级面板（服务端下发 videoGrab）。
+        if self.video_grab_blocked {
+            return;
+        }        if self.grabbing {
             return;
         }
         let url = self.grab_url.read(cx).value().trim().to_owned();
@@ -2160,7 +2187,13 @@ impl NewDownloadView {
         let theme = active_theme(cx);
         let tokens = theme.tokens().clone();
         let grab_label = self.translator.read(cx).text("videoGrabButton").to_owned();
-        v_flex()
+        let locked_label = self.translator.read(cx).text("videoGrabLocked").to_owned();
+        let hint_key = if self.video_grab_blocked {
+            "videoGrabLockedHint"
+        } else {
+            "videoGrabHint"
+        };
+        let mut grab = v_flex()
             .gap(tokens.spacing.xs)
             .child(
                 h_flex()
@@ -2175,14 +2208,22 @@ impl NewDownloadView {
                             .text_size(tokens.typography.xs.size)
                             .line_height(tokens.typography.xs.line_height)
                             .text_color(tokens.colors.muted_foreground)
-                            .child(self.translator.read(cx).text("videoGrabHint").to_owned()),
+                            .child(self.translator.read(cx).text(hint_key).to_owned()),
                     ),
             )
             .child(
                 h_flex()
                     .gap(tokens.spacing.sm)
                     .child(Input::new(&self.grab_url.clone()).control(cx).flex_1())
-                    .child(
+                    .child(if self.video_grab_blocked {
+                        Button::new("new-download-video-grab")
+                            .primary()
+                            .label(locked_label)
+                            .control(cx)
+                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                                this.open_video_grab_upgrade(window, cx);
+                            }))
+                    } else {
                         Button::new("new-download-video-grab")
                             .primary()
                             .label(grab_label)
@@ -2190,9 +2231,71 @@ impl NewDownloadView {
                             .disabled(self.grabbing)
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 this.grab_video(window, cx);
-                            })),
+                            }))
+                    }),
+            );
+        if self.video_grab_blocked {
+            grab = grab.child(self.render_video_grab_upgrade_panel(cx));
+        }
+        grab
+    }
+
+    /// 视频抓取升级面板（与云同步 403 同款：三件套 + 定价 + 订阅按钮，激活日期制文案）。
+    fn render_video_grab_upgrade_panel(&self, cx: &mut Context<Self>) -> Div {
+        let tokens = active_theme(cx).tokens().clone();
+        let text = |key: &str| self.translator.read(cx).text(key).to_owned();
+        let upgrade = Button::new("new-download-video-upgrade")
+            .primary()
+            .label(text("upgradePanelButton"))
+            .control(cx)
+            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                this.open_video_grab_upgrade(window, cx);
+            }));
+        card(cx)
+            .w_full()
+            .p(tokens.spacing.lg)
+            .flex()
+            .flex_col()
+            .gap(tokens.spacing.md)
+            .child(
+                div()
+                    .text_size(tokens.typography.md.size)
+                    .line_height(tokens.typography.md.line_height)
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(tokens.colors.foreground)
+                    .child(text("upgradePanelTitle")),
+            )
+            .child(
+                div()
+                    .text_size(tokens.typography.sm.size)
+                    .line_height(tokens.typography.sm.line_height)
+                    .text_color(tokens.colors.muted_foreground)
+                    .child(text("upgradePanelBody")),
+            )
+            .child(
+                h_flex()
+                    .gap(tokens.spacing.md)
+                    .child(
+                        div()
+                            .text_size(tokens.typography.sm.size)
+                            .text_color(tokens.colors.foreground)
+                            .child(text("upgradePanelMonth")),
+                    )
+                    .child(
+                        div()
+                            .text_size(tokens.typography.sm.size)
+                            .text_color(tokens.colors.foreground)
+                            .child(text("upgradePanelYear")),
                     ),
             )
+            .child(upgrade)
+    }
+
+    /// 打开套餐购买对话框（升级入口回调；无注入回调时静默跳过，测试环境）。
+    fn open_video_grab_upgrade(&self, window: &mut Window, cx: &mut App) {
+        if let Some(upgrade) = self.on_video_grab_upgrade.clone() {
+            upgrade(window, cx);
+        }
     }
 
     fn render_urls(&self, cx: &mut Context<Self>) -> Div {

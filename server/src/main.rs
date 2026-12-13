@@ -247,6 +247,7 @@ async fn membership_entitlements(app: &App, email: &str) -> HResult<(bool, Value
             "cloudSync": true,
             "remoteDevices": 5,
             "downloadUnlimited": true,
+            "videoGrab": true,
         })
     } else {
         serde_json::json!({})

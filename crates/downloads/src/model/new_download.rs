@@ -608,6 +608,13 @@ pub(crate) fn effective_thread_limit(entitlements: Option<&fluxdown_protocol::En
     value.clamp(1, engine as i64) as i32
 }
 
+/// 视频抓取权益：服务端下发的 `videoGrab`（Pro 档），缺失 = 不可用。
+pub(crate) fn video_grab_allowed(entitlements: Option<&fluxdown_protocol::Entitlements>) -> bool {
+    entitlements
+        .and_then(|ents| ents.0.get("videoGrab").and_then(serde_json::Value::as_bool))
+        .unwrap_or(false)
+}
+
 /// 线程数选择：自动 / 预设档位 / 自定义输入。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ThreadChoice {
