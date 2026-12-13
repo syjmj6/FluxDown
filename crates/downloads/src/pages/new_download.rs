@@ -462,14 +462,7 @@ impl NewDownloadView {
                 .default_value(context.save_dir.clone())
                 .placeholder(strings.save_dir_placeholder.clone())
         });
-<<<<<<< HEAD
-=======
-        // 视频站抓取输入框（YouTube / Bilibili 等 yt-dlp 支持站点）
-        let grab_url = cx.new(|cx| {
-            InputState::new(window, cx).placeholder(strings.video_grab_placeholder.clone())
-        });
-        let video_grab_blocked = false; // v5.5: grab back to free (gate retired)
->>>>>>> 8681fc8cf (fix: invert video grab gate (video_grab_blocked = !allowed) 鈥?v5.3 shipped inverted: free could grab, paid saw locked panel)
+ (fix: invert video grab gate (video_grab_blocked = !allowed) 鈥?v5.3 shipped inverted: free could grab, paid saw locked panel)
         let custom_threads = cx.new(|cx| {
             InputState::new(window, cx)
                 .default_value(custom_threads_text(context.segments))
