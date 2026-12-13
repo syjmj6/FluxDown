@@ -4906,4 +4906,9 @@
   "offlineErrorNotReady": "The task isn't finished yet.",
   "offlineErrorNotFound": "This task no longer exists.",
   "offlineErrorSourceUnsupported": "This link needs to be downloaded on this device: segmented streams and plugin-provided links can't be used by the cloud."
+,
+  "syncUpgradePanelTitle": "Unlock Cloud Sync",
+  "syncUpgradePanelBody": "Unlock cloud sync and cloud services across devices. One-time activation, no auto-renewal.",
+  "syncUpgradePanelButton": "View Plans",
+  "cloudSyncErrorPlanRequired": "Cloud sync requires a plan upgrade"
 }

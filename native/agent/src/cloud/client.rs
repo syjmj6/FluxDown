@@ -1576,6 +1576,7 @@ impl CloudError {
             Some("device_limit") => Some(ErrorReason::DeviceLimit),
             Some("online_device_limit") => Some(ErrorReason::OnlineDeviceLimit),
             Some("sync_device_untrusted") => Some(ErrorReason::DeviceUntrusted),
+            Some("sync_plan_required") => Some(ErrorReason::SyncPlanRequired),
             Some("unauthorized") => Some(ErrorReason::SessionExpired),
             Some("target_device_offline") => Some(ErrorReason::TargetDeviceOffline),
             Some("task_state_conflict") => Some(ErrorReason::TaskStateConflict),

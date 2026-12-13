@@ -462,7 +462,7 @@ impl NewDownloadView {
                 .default_value(context.save_dir.clone())
                 .placeholder(strings.save_dir_placeholder.clone())
         });
- (fix: invert video grab gate (video_grab_blocked = !allowed) 鈥?v5.3 shipped inverted: free could grab, paid saw locked panel)
+// (fix:invert video grab gate (video_grab_blocked = !allowed) 鈥?v5.3 shipped inverted: free could grab, paid saw locked panel)
         let custom_threads = cx.new(|cx| {
             InputState::new(window, cx)
                 .default_value(custom_threads_text(context.segments))

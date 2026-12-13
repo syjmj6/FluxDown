@@ -128,6 +128,8 @@ pub enum ErrorReason {
     PairingTimeout,
     /// 局域网配对：无法连接对端地址。
     PairingPeerUnreachable,
+    /// FluxCloud：当前订阅套餐不包含云同步，需升级后再调用。
+    SyncPlanRequired,
     /// 局域网配对：对端地址不是 FluxDown 服务（如反代返回了非 FluxDown 响应、协议 / 端口不符）。
     PairingNotFluxDown,
     /// 局域网配对：失败次数过多，对端暂时拒绝配对请求。

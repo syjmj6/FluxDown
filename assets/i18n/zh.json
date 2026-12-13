@@ -4906,4 +4906,8 @@
   "offlineErrorNotReady": "任务尚未完成。",
   "offlineErrorNotFound": "任务已不存在。",
   "offlineErrorSourceUnsupported": "该链接需要本机下载：分段流媒体或插件给出的链接云端无法使用。"
+,"syncUpgradePanelTitle": "升级解锁云同步",
+"syncUpgradePanelBody": "解锁云同步与跨设备云端服务。套餐为一次性激活，到期再买，不自动续费。",
+"syncUpgradePanelButton": "查看套餐",
+"cloudSyncErrorPlanRequired": "云同步需要升级套餐"
 }
