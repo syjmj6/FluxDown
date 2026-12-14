@@ -593,26 +593,16 @@ pub(crate) const ENGINE_THREAD_LIMIT: i32 = MAX_TASK_SEGMENTS;
 /// 自定义线程数上限（= 引擎单任务连接上限）。
 pub(crate) const MAX_THREADS: i32 = MAX_TASK_SEGMENTS;
 
-/// 当前生效的线程上限：优先服务端下发的 `maxThreads`（免费 8 / 付费 512），
-/// 缺失或非法时回落到引擎硬上限。调用方应随会话快照刷新。
-pub(crate) fn effective_thread_limit(entitlements: Option<&fluxdown_protocol::Entitlements>) -> i32 {
-    let engine = MAX_THREADS;
-    let Some(entitlements) = entitlements else {
-        return engine;
-    };
-    let value = entitlements
-        .0
-        .get("maxThreads")
-        .and_then(serde_json::Value::as_i64)
-        .unwrap_or(engine as i64);
-    value.clamp(1, engine as i64) as i32
+/// 当前生效的线程上限：v5.6 起引擎永久免费，不再按套餐下发限制。
+/// 保留函数签名供调用方使用，恒返回引擎硬上限。
+pub(crate) fn effective_thread_limit(_entitlements: Option<&fluxdown_protocol::Entitlements>) -> i32 {
+    MAX_THREADS
 }
 
-/// 视频抓取权益：服务端下发的 `videoGrab`（Pro 档），缺失 = 不可用。
-pub(crate) fn video_grab_allowed(entitlements: Option<&fluxdown_protocol::Entitlements>) -> bool {
-    entitlements
-        .and_then(|ents| ents.0.get("videoGrab").and_then(serde_json::Value::as_bool))
-        .unwrap_or(false)
+/// 视频抓取权益：v5.6 起抓取回归免费，恒可用。
+/// 保留函数签名供调用方与 UI 判断使用。
+pub(crate) fn video_grab_allowed(_entitlements: Option<&fluxdown_protocol::Entitlements>) -> bool {
+    true
 }
 
 /// 线程数选择：自动 / 预设档位 / 自定义输入。
