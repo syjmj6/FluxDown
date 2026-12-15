@@ -4901,6 +4901,8 @@
   "videoGrabNeedUrl": "请先输入视频页链接",
   "accountCaptchaPlaceholder": "图形验证码",
   "accountCaptchaRefresh": "换一张",
-  "videoGrabLocked": "升级解锁 Pro",
-  "videoGrabLockedHint": "视频抓取为 Pro 权益，升级后可用。"
+  "cloudServiceTitle": "云端服务",
+  "cloudServiceDesc": "云同步与多设备派发是 Pro 权益，升级后即可为账号开启云端服务。",
+  "cloudServiceUpgradeButton": "立即升级",
+  "cloudServiceActive": "云端服务已开通"
 }

@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "このデバイスを使用中です。「{name}」に接続できませんでした。",
   "mobileDownloadDraftHostChanged": "ホストが切り替わりました。送信する前に元のホストに戻るか、このフォームを開き直してください。",
   "mobileDispatchReturnToSourceHost": "元のホストに戻る",
-  "mobileDispatchSourceHostMissing": "元のホストが削除されました。この下書きは送信できません。フォームを閉じると破棄されます。"
+  "mobileDispatchSourceHostMissing": "元のホストが削除されました。この下書きは送信できません。フォームを閉じると破棄されます。",
+  "cloudServiceTitle": "クラウドサービス",
+  "cloudServiceDesc": "クラウド同期と複数デバイスへの配送は Pro 機能です。アップグレードしてクラウドサービスを有効にできます。",
+  "cloudServiceUpgradeButton": "今すぐアップグレード",
+  "cloudServiceActive": "クラウドサービスは有効です",
+  "videoGrabTitle": "活勘セット抓取",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "抓取",
+  "videoGrabBusy": "抓取中...",
+  "videoGrabDone": "ハインニンでき: {title} (タスク {id})",
+  "videoGrabHint": "活勘ペーヨイラーを贴し入（YouTube / Bilibili か）— 直リンクを解析してアンテラーに追加する",
+  "videoGrabNeedUrl": "先に活勘ペーヨイラーを入力かしてください"
 }

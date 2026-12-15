@@ -598,7 +598,8 @@ impl DownloadView {
             selected_device,
             controller.other_devices(),
             controller.thread_limit(),
-            controller.video_grab_allowed(),
+            controller.subscription().0,
+            controller.subscription().1,
         )
     }
 

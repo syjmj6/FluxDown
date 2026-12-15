@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Використовується цей пристрій. Не вдалося зв’язатися з “{name}”.",
   "mobileDownloadDraftHostChanged": "Хост змінено. Перемкніться назад або знову відкрийте цю форму перед надсиланням.",
   "mobileDispatchReturnToSourceHost": "Повернутися до вихідного хоста",
-  "mobileDispatchSourceHostMissing": "Вихідний хост вилучено. Цю чернетку не можна надіслати; закриття цієї форми її відкидає."
+  "mobileDispatchSourceHostMissing": "Вихідний хост вилучено. Цю чернетку не можна надіслати; закриття цієї форми її відкидає.",
+  "cloudServiceTitle": "Cloud-сервіси",
+  "cloudServiceDesc": "Cloud-синхронізація та розподіл між пристроями — функції Pro. Поверніться на Pro, щоб увімкнути cloud-сервіси для вашого акаунту.",
+  "cloudServiceUpgradeButton": "Перейти на Pro",
+  "cloudServiceActive": "Cloud-сервіси активні",
+  "videoGrabTitle": "Захват видеосайтов",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Захопити",
+  "videoGrabBusy": "Захопиення...",
+  "videoGrabDone": "Завантження: {title} (задача {id})",
+  "videoGrabHint": "Вставьте URL странице видео (YouTube / Bilibili) — вижаните продиний адрресс и добадит завантження в черю",
+  "videoGrabNeedUrl": "Снача веденте URL странице видео"
 }

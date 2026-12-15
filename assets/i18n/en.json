@@ -4901,6 +4901,8 @@
   "videoGrabNeedUrl": "Please enter a video page URL first",
   "accountCaptchaPlaceholder": "Captcha code",
   "accountCaptchaRefresh": "Refresh image",
-  "videoGrabLocked": "Upgrade to Unlock",
-  "videoGrabLockedHint": "Video grab is a Pro feature — upgrade to enable it."
+  "cloudServiceTitle": "Cloud Services",
+  "cloudServiceDesc": "Cloud sync and multi-device dispatch are Pro features. Upgrade to activate cloud services for your account.",
+  "cloudServiceUpgradeButton": "Upgrade Now",
+  "cloudServiceActive": "Cloud services are active"
 }

@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Używane jest to urządzenie. Nie udało się połączyć z „{name}”.",
   "mobileDownloadDraftHostChanged": "Host został zmieniony. Przełącz z powrotem lub otwórz ponownie ten formularz przed wysłaniem.",
   "mobileDispatchReturnToSourceHost": "Wróć do hosta źródłowego",
-  "mobileDispatchSourceHostMissing": "Host źródłowy został usunięty. Tego szkicu nie można wysłać; zamknięcie tego formularza go porzuca."
+  "mobileDispatchSourceHostMissing": "Host źródłowy został usunięty. Tego szkicu nie można wysłać; zamknięcie tego formularza go porzuca.",
+  "cloudServiceTitle": "Usługi w chmurze",
+  "cloudServiceDesc": "Synchronizacja w chmurze i dystrybucja wielosprzętowa to funkcje Pro. Zwiększ plan, aby aktywować usługi w chmurze na swoim koncie.",
+  "cloudServiceUpgradeButton": "Zwiększ plan",
+  "cloudServiceActive": "Usługi w chmurze są aktywne",
+  "videoGrabTitle": "Pobieranie ze stron video",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Pobierz",
+  "videoGrabBusy": "Pobieranie...",
+  "videoGrabDone": "Pobieranie: {title} (zadanie {id})",
+  "videoGrabHint": "Wklej adres URL strony video (YouTube / Bilibili) — rozwiłzy bezpośredni link i doda pobieranie do kolejki",
+  "videoGrabNeedUrl": "Najpierw wprowadż adres URL strony video"
 }

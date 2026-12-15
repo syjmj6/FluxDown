@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Используется это устройство. Не удалось связаться с «{name}».",
   "mobileDownloadDraftHostChanged": "Хост сменился. Вернитесь назад или откройте эту форму заново перед отправкой.",
   "mobileDispatchReturnToSourceHost": "Вернуться к исходному хосту",
-  "mobileDispatchSourceHostMissing": "Исходный хост убран. Этот черновик нельзя отправить; закрытие формы отбросит его."
+  "mobileDispatchSourceHostMissing": "Исходный хост убран. Этот черновик нельзя отправить; закрытие формы отбросит его.",
+  "cloudServiceTitle": "Cloud-сервисы",
+  "cloudServiceDesc": "Cloud-синхронизация и распределение между устройствами — функции Pro. Порагредируйтесь, чтобы включить cloud-сервисы для вашего аккаунта.",
+  "cloudServiceUpgradeButton": "Перейти на Pro",
+  "cloudServiceActive": "Cloud-сервисы активны",
+  "videoGrabTitle": "Захват видеосайтов",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Захватите",
+  "videoGrabBusy": "Захват...",
+  "videoGrabDone": "Загружение: {title} (задача {id})",
+  "videoGrabHint": "Вставьте URL странице видео (YouTube / Bilibili) — разрешчите продианный адрресс и добадит загруение в черю",
+  "videoGrabNeedUrl": "Снача веденте URL странице видео"
 }

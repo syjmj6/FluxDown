@@ -20,7 +20,7 @@ use crate::model::{
     file_conflict::FileConflictSet,
     group_tree::{GroupAggregate, GroupMeta},
     new_download::effective_thread_limit,
-    new_download::video_grab_allowed,
+    new_download::subscription_state,
 };
 
 /// 本机偏好：新建下载对话框上次使用的保存目录（设备本地，不进云同步）。
@@ -520,7 +520,10 @@ pub struct DownloadsController {
     session_device: Option<String>,
     /// 当前生效的线程上限（服务端 maxThreads 下发，缺失回落引擎上限）。
     thread_limit: i32,
-    video_grab_allowed: bool,
+    /// 云端服务套餐状态（服务端 `/me` 权益：`user.plan` + `active_subscription`）。
+    subscription_active: bool,
+    /// 会员有效期（RFC 3339；服务端未下发时为空串）。
+    subscription_ends_at: String,
     /// 待确认的「文件已存在」请求；任务行角标由它派生，随快照 / 选择事件增量维护。
     conflicts: FileConflictSet,
     stale: bool,
@@ -553,7 +556,8 @@ impl DownloadsController {
             categories: Rc::new(CategoryIndex::from_preference(None)),
             session_device: None,
             thread_limit: MAX_TASK_SEGMENTS,
-            video_grab_allowed: false,
+            subscription_active: false,
+            subscription_ends_at: String::new(),
             conflicts: FileConflictSet::default(),
             stale: true,
         }
@@ -574,11 +578,10 @@ impl DownloadsController {
             .as_ref()
             .map(|session| effective_thread_limit(Some(&session.entitlements)))
             .unwrap_or(MAX_TASK_SEGMENTS);
-        self.video_grab_allowed = snapshot
-            .session
-            .as_ref()
-            .map(|session| video_grab_allowed(Some(&session.entitlements)))
-            .unwrap_or(false);
+        let (subscription_active, subscription_ends_at) =
+            subscription_state(snapshot.session.as_ref());
+        self.subscription_active = subscription_active;
+        self.subscription_ends_at = subscription_ends_at;
         self.session_device = snapshot
             .session
             .as_ref()
@@ -599,8 +602,10 @@ impl DownloadsController {
         self.thread_limit
     }
 
-    pub fn video_grab_allowed(&self) -> bool {
-        self.video_grab_allowed
+    /// 云端服务套餐状态（服务端 `/me` 权益：是否套餐 + 会员有效期）。
+    #[must_use]
+    pub fn subscription(&self) -> (bool, String) {
+        (self.subscription_active, self.subscription_ends_at.clone())
     }
 
     /// 应用事件；返回 `true` 表示任务行 / 队列 / 组等表格可见数据有变化。
@@ -645,10 +650,13 @@ impl DownloadsController {
             }
             // 会话结束（登出 / 被撤销）后不再展示旧账号的设备与远程任务。
             AgentEvent::SessionChanged(session) => {
-                self.session_device = session
-                    .as_ref()
-                    .as_ref()
+                let session_ref = session.as_ref().as_ref();
+                self.session_device = session_ref
                     .map(|session| session.device.device_id.clone());
+                let (subscription_active, subscription_ends_at) =
+                    subscription_state(session_ref);
+                self.subscription_active = subscription_active;
+                self.subscription_ends_at = subscription_ends_at;
                 if self.session_device.is_none() {
                     self.cloud_connected = false;
                     self.cloud_devices.clear();

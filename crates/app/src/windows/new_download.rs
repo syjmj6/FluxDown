@@ -535,11 +535,6 @@ fn open_with(cx: &mut App, mut context: NewDownloadContext, captures: Vec<Pendin
                     cx,
                 )
                 .with_offline_submit(on_offline_submit)
-                .with_video_grab_upgrade(Rc::new(
-                    |window: &mut gpui::Window, cx: &mut gpui::App| {
-                        crate::account_host::open_plan_purchase_dialog(window, cx);
-                    },
-                ))
             });
             if !captures.is_empty() {
                 form.update(cx, |form, cx| form.add_captures(captures, window, cx));

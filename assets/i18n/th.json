@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "กำลังใช้อุปกรณ์นี้ ไม่สามารถติดต่อ “{name}” ได้",
   "mobileDownloadDraftHostChanged": "โฮสต์เปลี่ยนแล้ว สลับกลับหรือเปิดแบบฟอร์มนี้อีกครั้งก่อนส่ง",
   "mobileDispatchReturnToSourceHost": "สลับกลับไปโฮสต์ต้นทาง",
-  "mobileDispatchSourceHostMissing": "โฮสต์ต้นทางถูกลบแล้ว ไม่สามารถส่งฉบับร่างนี้ได้ การปิดแบบฟอร์มจะทิ้งร่างนี้"
+  "mobileDispatchSourceHostMissing": "โฮสต์ต้นทางถูกลบแล้ว ไม่สามารถส่งฉบับร่างนี้ได้ การปิดแบบฟอร์มจะทิ้งร่างนี้",
+  "cloudServiceTitle": "บริการคลาวด์",
+  "cloudServiceDesc": "การซิงค์คลาวด์และการส่งข้อมูลไปยังหลายอุปกรณ์เป็นฟีเจอร์ Pro อัปเกรดเพื่อเปิดใช้งานบริการคลาวด์สำหรับบัญชีของคุณ",
+  "cloudServiceUpgradeButton": "อัปเกรดทันที",
+  "cloudServiceActive": "บริการคลาวด์เปิดใช้งานแล้ว",
+  "videoGrabTitle": "ୂ଄ୈନଭଗୂଣୄଡପୈଯୈଧୄେ୉ୂୈଧପେଭୂୄେ୉ୂ",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "ୂ଄ୈନଭଗ",
+  "videoGrabBusy": "ୃଣ୉ୂ଄ୈନଭଗ...",
+  "videoGrabDone": "ୃଣ୉ୂଁଗପନୈୄେ୉ୂ: {title} (ୄୈୄ୉ {id})",
+  "videoGrabHint": "ୄୈୄୄ URL ଧୀନଧପୈଯୈଧୄେ୉ୂୈଧପେଭୂୄେ୉ୂ (YouTube / Bilibili) — ୅ୈନଭଗଧ୉ୄୈଧପେଭଗୄୈଧୄନୈୄେ୉ୂଧ୉୊ୂୈଧଭ୅ୈେ୉ୂଧ୉୊ଣୈଯୈଧଭୈଯୄଧୈଧ",
+  "videoGrabNeedUrl": "୑ଡୈଭୈୄଭୈ୉ URL ଧୀନଧପୈଯୈଧୄେ୉ୂୈଧପେଭୂୄେ୉ୂ ଧଫଣୈଯଧ"
 }

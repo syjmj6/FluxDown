@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Dit apparaat wordt gebruikt. Kon “{name}” niet bereiken.",
   "mobileDownloadDraftHostChanged": "De host is gewijzigd. Schakel terug of open dit formulier opnieuw voordat je indient.",
   "mobileDispatchReturnToSourceHost": "Terugschakelen naar bronhost",
-  "mobileDispatchSourceHostMissing": "De bronhost is verwijderd. Dit concept kan niet worden verzonden; dit formulier sluiten verwerpt het."
+  "mobileDispatchSourceHostMissing": "De bronhost is verwijderd. Dit concept kan niet worden verzonden; dit formulier sluiten verwerpt het.",
+  "cloudServiceTitle": "Cloudservices",
+  "cloudServiceDesc": "Cloudsynchronisatie en multi-deviceverspreiding zijn Pro-functies. Upgrade om cloudservices voor uw account te activeren.",
+  "cloudServiceUpgradeButton": "Nu upgraden",
+  "cloudServiceActive": "Cloudservices zijn actief",
+  "videoGrabTitle": "Videosite-ophalen",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Ophalen",
+  "videoGrabBusy": "Ophalen...",
+  "videoGrabDone": "Downloaden: {title} (opdracht {id})",
+  "videoGrabHint": "Plak de URL van een videopagina (YouTube / Bilibili) — resolved de directe link en voegt de download toe aan de wachtrij",
+  "videoGrabNeedUrl": "Voer eerst de URL van een videopagina in"
 }

@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Dieses Gerät wird verwendet. „{name}“ konnte nicht erreicht werden.",
   "mobileDownloadDraftHostChanged": "Der Host wurde gewechselt. Wechsle zurück oder öffne dieses Formular erneut, bevor du es absendest.",
   "mobileDispatchReturnToSourceHost": "Zum Quell-Host zurückwechseln",
-  "mobileDispatchSourceHostMissing": "Der Quell-Host wurde entfernt. Dieser Entwurf kann nicht gesendet werden; beim Schließen dieses Formulars wird er verworfen."
+  "mobileDispatchSourceHostMissing": "Der Quell-Host wurde entfernt. Dieser Entwurf kann nicht gesendet werden; beim Schließen dieses Formulars wird er verworfen.",
+  "cloudServiceTitle": "Cloud-Service",
+  "cloudServiceDesc": "Cloud-Synchronisierung und Verteilerung auf mehrere Geräte sind Pro-Funktionen. Mit dem Upgrade aktivieren Sie Cloud-Services für Ihr Konto.",
+  "cloudServiceUpgradeButton": "Jetzt upgraden",
+  "cloudServiceActive": "Cloud-Service ist aktiv",
+  "videoGrabTitle": "Video-Seiten-Erfassung",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Erfassen",
+  "videoGrabBusy": "Erfasst...",
+  "videoGrabDone": "Herunterladen: {title} (Aufgabe {id})",
+  "videoGrabHint": "Fügen Sie eine Video-Seiten-URL ein (YouTube / Bilibili) – analysiert und fügt den Download der Warteschlange hinzu",
+  "videoGrabNeedUrl": "Bitte zuerst eine Video-Seiten-URL eingeben"
 }

@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Usando este dispositivo. No se pudo conectar a “{name}”.",
   "mobileDownloadDraftHostChanged": "El host ha cambiado. Vuelve al original o reabre este formulario antes de enviarlo.",
   "mobileDispatchReturnToSourceHost": "Volver al host de origen",
-  "mobileDispatchSourceHostMissing": "Se ha eliminado el host de origen. No se puede enviar este borrador; al cerrar este formulario se descarta."
+  "mobileDispatchSourceHostMissing": "Se ha eliminado el host de origen. No se puede enviar este borrador; al cerrar este formulario se descarta.",
+  "cloudServiceTitle": "Servicios en la nube",
+  "cloudServiceDesc": "La sincronización en la nube y la distribución multidispositivo son funciones Pro. Mejora para activar los servicios en la nube en tu cuenta.",
+  "cloudServiceUpgradeButton": "Mejorar ahora",
+  "cloudServiceActive": "Los servicios en la nube están activos",
+  "videoGrabTitle": "Captura de sitios de video",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Capturar",
+  "videoGrabBusy": "Capturando...",
+  "videoGrabDone": "Descargando: {title} (tarea {id})",
+  "videoGrabHint": "Pega la URL de una pagina de video (YouTube / Bilibili): resuelve la URL directa y anade la descarga a la cola",
+  "videoGrabNeedUrl": "Introduce primero la URL de una pagina de video"
 }

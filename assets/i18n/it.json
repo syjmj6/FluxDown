@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Si sta usando questo dispositivo. Impossibile raggiungere “{name}”.",
   "mobileDownloadDraftHostChanged": "L’host è cambiato. Torna indietro o riapri questo modulo prima di inviare.",
   "mobileDispatchReturnToSourceHost": "Torna all’host di origine",
-  "mobileDispatchSourceHostMissing": "L’host di origine è stato rimosso. Questa bozza non può essere inviata; chiudendo questo modulo viene scartata."
+  "mobileDispatchSourceHostMissing": "L’host di origine è stato rimosso. Questa bozza non può essere inviata; chiudendo questo modulo viene scartata.",
+  "cloudServiceTitle": "Servizi cloud",
+  "cloudServiceDesc": "La sincronizzazione cloud e la distribuzione multi-dispositivo sono funzioni Pro. Effettua l'upgrade per attivare i servizi cloud sul tuo account.",
+  "cloudServiceUpgradeButton": "Esegui upgrade",
+  "cloudServiceActive": "I servizi cloud sono attivi",
+  "videoGrabTitle": "Acquisizione siti video",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Acquisisci",
+  "videoGrabBusy": "Acquisizione...",
+  "videoGrabDone": "Download in corso: {title} (task {id})",
+  "videoGrabHint": "Incolla l'URL di una pagina video (YouTube / Bilibili) — risolve il link diretto e aggiunge il download alla coda",
+  "videoGrabNeedUrl": "Inserisci prima l'URL di una pagina video"
 }

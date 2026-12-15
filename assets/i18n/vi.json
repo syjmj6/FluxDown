@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Đang dùng thiết bị này. Không thể kết nối tới “{name}”.",
   "mobileDownloadDraftHostChanged": "Host đã thay đổi. Hãy chuyển lại hoặc mở lại biểu mẫu này trước khi gửi.",
   "mobileDispatchReturnToSourceHost": "Chuyển lại host nguồn",
-  "mobileDispatchSourceHostMissing": "Host nguồn đã bị gỡ bỏ. Không thể gửi bản nháp này; đóng biểu mẫu sẽ hủy nó."
+  "mobileDispatchSourceHostMissing": "Host nguồn đã bị gỡ bỏ. Không thể gửi bản nháp này; đóng biểu mẫu sẽ hủy nó.",
+  "cloudServiceTitle": "Dịch vụ đám mây",
+  "cloudServiceDesc": "Đồng bộ đám mây và phân phối đa thiết bị là tính năng Pro. Nâng cấp để kích hoạt dịch vụ đám mây cho tài khoản của bạn.",
+  "cloudServiceUpgradeButton": "Nâng cấp ngay",
+  "cloudServiceActive": "Dịch vụ đám mây đã được kích hoạt",
+  "videoGrabTitle": "Bàt trang video",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Bàt",
+  "videoGrabBusy": "Daang bàt...",
+  "videoGrabDone": "Daang tãi xuê: {title} (tac vu {id})",
+  "videoGrabHint": "Dan URL trang video (YouTube / Bilibili) — giái quyêt liên ké trọi tàng và thê máy tiêu vàng",
+  "videoGrabNeedUrl": "Hày nháp URL trang video truịc"
 }

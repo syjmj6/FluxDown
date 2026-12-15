@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Usando este dispositivo. Não foi possível conectar a “{name}”.",
   "mobileDownloadDraftHostChanged": "O host mudou. Volte ao original ou reabra este formulário antes de enviar.",
   "mobileDispatchReturnToSourceHost": "Voltar ao host de origem",
-  "mobileDispatchSourceHostMissing": "O host de origem foi removido. Este rascunho não pode ser enviado; fechar este formulário o descarta."
+  "mobileDispatchSourceHostMissing": "O host de origem foi removido. Este rascunho não pode ser enviado; fechar este formulário o descarta.",
+  "cloudServiceTitle": "Serviços na nuvem",
+  "cloudServiceDesc": "A sincronização na nuvem e a distribuição multidispositivo são recursos Pro. Faça a upgrade para ativar os serviços na nuvem na sua conta.",
+  "cloudServiceUpgradeButton": "Fazer upgrade",
+  "cloudServiceActive": "Os serviços na nuvem estão ativos",
+  "videoGrabTitle": "Captura de sites de video",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Capturar",
+  "videoGrabBusy": "Capturando...",
+  "videoGrabDone": "Baixando: {title} (tarefa {id})",
+  "videoGrabHint": "Cole o URL de uma pagina de video (YouTube / Bilibili) — resolve o link direto e adiciona o download a fila",
+  "videoGrabNeedUrl": "Insira primeiro o URL de uma pagina de video"
 }

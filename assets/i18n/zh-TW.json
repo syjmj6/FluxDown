@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "已切換到本機。無法連線「{name}」。",
   "mobileDownloadDraftHostChanged": "主機已切換。請切回原主機，或重新開啟此表單後再提交。",
   "mobileDispatchReturnToSourceHost": "切回原主機",
-  "mobileDispatchSourceHostMissing": "原主機已移除，無法派送此草稿。關閉表單將捨棄草稿。"
+  "mobileDispatchSourceHostMissing": "原主機已移除，無法派送此草稿。關閉表單將捨棄草稿。",
+  "cloudServiceTitle": "雲端服務",
+  "cloudServiceDesc": "雲端同步與多裝置派發為 Pro 權益，升級後即可為帳號開啟雲端服務。",
+  "cloudServiceUpgradeButton": "立即升級",
+  "cloudServiceActive": "雲端服務已開通",
+  "videoGrabTitle": "影片站抓取",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "抓取",
+  "videoGrabBusy": "抓取中...",
+  "videoGrabDone": "已進下載嵇列：{title}（任務 {id}）",
+  "videoGrabHint": "貼影片頁連絡（YouTube / Bilibili 等），自動解析直連并加入下載嵇列",
+  "videoGrabNeedUrl": "請先載入影片頁連絡"
 }

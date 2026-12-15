@@ -599,10 +599,38 @@ pub(crate) fn effective_thread_limit(_entitlements: Option<&fluxdown_protocol::E
     MAX_THREADS
 }
 
-/// 视频抓取权益：v5.6 起抓取回归免费，恒可用。
-/// 保留函数签名供调用方与 UI 判断使用。
-pub(crate) fn video_grab_allowed(_entitlements: Option<&fluxdown_protocol::Entitlements>) -> bool {
-    true
+/// 云端服务套餐状态（v5.6）：复用 `/me` 权益的 `user.plan` 与 `active_subscription`。
+/// 套餐用户 = `plan` 去空白转小写后非空且不等于 `"free"`；返回 `(是否套餐, 会员有效期 RFC 3339)`，
+/// 非套餐用户为 `(false, "")`；服务端未下发有效期时为空串。
+pub(crate) fn subscription_state(
+    session: Option<&fluxdown_protocol::AgentSessionDto>,
+) -> (bool, String) {
+    let Some(session) = session else {
+        return (false, String::new());
+    };
+    let plan = session.user.plan.trim().to_ascii_lowercase();
+    if plan.is_empty() || plan == "free" {
+        return (false, String::new());
+    }
+    let ends_at = session
+        .active_subscription
+        .as_ref()
+        .map_or("", |subscription| subscription.ends_at.as_str())
+        .to_owned();
+    (true, ends_at)
+}
+
+/// RFC 3339 时间 → 本地日期 `YYYY-MM-DD`；解析失败原样返回。
+pub(crate) fn format_local_date(raw: &str) -> String {
+    chrono::DateTime::parse_from_rfc3339(raw).map_or_else(
+        |_| raw.to_owned(),
+        |parsed| {
+            parsed
+                .with_timezone(&chrono::Local)
+                .format("%Y-%m-%d")
+                .to_string()
+        },
+    )
 }
 
 /// 线程数选择：自动 / 预设档位 / 自定义输入。

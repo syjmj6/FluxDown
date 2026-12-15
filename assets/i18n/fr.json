@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Cet appareil est utilisé. Impossible d’atteindre « {name} ».",
   "mobileDownloadDraftHostChanged": "L’hôte a changé. Revenez à l’hôte d’origine ou rouvrez ce formulaire avant de soumettre.",
   "mobileDispatchReturnToSourceHost": "Revenir à l’hôte d’origine",
-  "mobileDispatchSourceHostMissing": "L’hôte d’origine a été retiré. Ce brouillon ne peut pas être envoyé ; fermer ce formulaire l’abandonne."
+  "mobileDispatchSourceHostMissing": "L’hôte d’origine a été retiré. Ce brouillon ne peut pas être envoyé ; fermer ce formulaire l’abandonne.",
+  "cloudServiceTitle": "Services cloud",
+  "cloudServiceDesc": "La synchronisation cloud et la distribution multi-appareils sont des fonctions Pro. Effectuez une mise à niveau pour activer les services cloud sur votre compte.",
+  "cloudServiceUpgradeButton": "Mettre à niveau",
+  "cloudServiceActive": "Les services cloud sont actifs",
+  "videoGrabTitle": "Capture de site video",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Capturer",
+  "videoGrabBusy": "Capture en cours...",
+  "videoGrabDone": "Teéléchargement : {title} (tâche {id})",
+  "videoGrabHint": "Collez l'URL d'une page video (YouTube / Bilibili) — resolut l'URL directe et ajoute le telechargement a la file",
+  "videoGrabNeedUrl": "Veuillez d'abord saisir l'URL d'une page video"
 }

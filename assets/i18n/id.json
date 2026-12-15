@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Menggunakan perangkat ini. Tidak dapat menjangkau “{name}”.",
   "mobileDownloadDraftHostChanged": "Host telah berubah. Beralih kembali atau buka ulang formulir ini sebelum mengirim.",
   "mobileDispatchReturnToSourceHost": "Kembali ke host sumber",
-  "mobileDispatchSourceHostMissing": "Host sumber telah dihapus. Draf ini tidak dapat dikirim; menutup formulir ini akan membuangnya."
+  "mobileDispatchSourceHostMissing": "Host sumber telah dihapus. Draf ini tidak dapat dikirim; menutup formulir ini akan membuangnya.",
+  "cloudServiceTitle": "Layanan Cloud",
+  "cloudServiceDesc": "Sinkronisasi cloud dan pengiriman multi-perangkat adalah fitur Pro. Upgrade untuk mengaktifkan layanan cloud pada akun Anda.",
+  "cloudServiceUpgradeButton": "Upgrade Sekarang",
+  "cloudServiceActive": "Layanan cloud sudah aktif",
+  "videoGrabTitle": "Penarikan situs video",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Tarik",
+  "videoGrabBusy": "Menarik...",
+  "videoGrabDone": "Mengunduh: {title} (tugas {id})",
+  "videoGrabHint": "Tempel URL halaman video (YouTube / Bilibili) — menyelesaikan tautan langsung dan menambahkan unduhan ke antrean",
+  "videoGrabNeedUrl": "Masukkan URL halaman video terlebih dahulu"
 }

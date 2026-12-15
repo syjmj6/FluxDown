@@ -4350,5 +4350,16 @@
   "hostRestoreFailed": "Bu cihaz kullanılıyor. “{name}” konumuna bağlanılamadı.",
   "mobileDownloadDraftHostChanged": "Ana bilgisayar değişti. Göndermeden önce geri dönün veya bu formu yeniden açın.",
   "mobileDispatchReturnToSourceHost": "Kaynak ana bilgisayara geri dön",
-  "mobileDispatchSourceHostMissing": "Kaynak ana bilgisayar kaldırıldı. Bu taslak gönderilemez; bu formu kapatmak onu siler."
+  "mobileDispatchSourceHostMissing": "Kaynak ana bilgisayar kaldırıldı. Bu taslak gönderilemez; bu formu kapatmak onu siler.",
+  "cloudServiceTitle": "Bulut Hizmetleri",
+  "cloudServiceDesc": "Bulut senkronizasyonu ve çoklu cihaz dağıtımı Pro özelliklerdir. Hesabınız için bulut hizmetlerini etkinleştirmek üzere yükseltme yapın.",
+  "cloudServiceUpgradeButton": "Şimdi Yükselt",
+  "cloudServiceActive": "Bulut hizmetleri etkin",
+  "videoGrabTitle": "Video sitelerinden yakalama",
+  "videoGrabPlaceholder": "https://www.youtube.com/watch?v=...",
+  "videoGrabButton": "Yakalayın",
+  "videoGrabBusy": "Yakalaniyor...",
+  "videoGrabDone": "Inidiriliyor: {title} (gorev {id})",
+  "videoGrabHint": "Bir video sayfasi URL'si ekleyin (YouTube / Bilibili) — dogrudan baglantiyi cozer ve indirmeyi siraya ekler",
+  "videoGrabNeedUrl": "Once bir video sayfasi URL'si girin"
 }
