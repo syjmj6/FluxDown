@@ -2475,7 +2475,7 @@ async fn grab_video(
         "--no-playlist",
         "--no-warnings",
         "--format",
-        "best/bestvideo*+bestaudio",
+        "best/bestvideo/bestaudio",
         page_url,
     ]);
     let output = match cmd.output().await {

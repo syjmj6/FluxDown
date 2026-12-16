@@ -46,9 +46,9 @@ pub async fn run_grab(args: GrabArgs, json: bool, data_dir: &Path) -> Result<(),
         "--no-warnings",
         "--format",
         if args.all_formats {
-            "bestvideo*+bestaudio/best"
+            "bestvideo/best/bestaudio"
         } else {
-            "best/bestvideo*+bestaudio"
+            "best/bestvideo/bestaudio"
         },
         &args.url,
     ]);

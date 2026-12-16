@@ -1475,7 +1475,7 @@ impl NewDownloadView {
                             "--no-playlist",
                             "--no-warnings",
                             "--format",
-                            "best/bestvideo*+bestaudio",
+                            "best/bestvideo/bestaudio",
                             &page_url,
                         ])
                         .output();
